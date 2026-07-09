@@ -3,8 +3,8 @@ package label_handler
 import (
 	"net/http"
 
-	instance_model "github.com/evolution-foundation/evolution-go/pkg/instance/model"
-	label_service "github.com/evolution-foundation/evolution-go/pkg/label/service"
+	instance_model "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/instance/model"
+	label_service "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/label/service"
 	"github.com/gin-gonic/gin"
 )
 

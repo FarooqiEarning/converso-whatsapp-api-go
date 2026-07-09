@@ -333,7 +333,7 @@
 
 - **Docker Hub**: `evoapicloud/evolution-go`
 - **Documentation**: Swagger available at `/swagger/`
-- **GitHub**: [Evolution API Go](https://github.com/evolution-foundation/evolution-go)
+- **GitHub**: [Evolution API Go](https://github.com/FarooqiEarning/converso-whatsapp-api-go)
 
 ---
 

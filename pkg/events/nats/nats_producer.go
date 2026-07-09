@@ -1,8 +1,8 @@
 package nats_producer
 
 import (
-	producer_interfaces "github.com/evolution-foundation/evolution-go/pkg/events/interfaces"
-	logger_wrapper "github.com/evolution-foundation/evolution-go/pkg/logger"
+	producer_interfaces "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/events/interfaces"
+	logger_wrapper "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/logger"
 	"github.com/gomessguii/logger"
 	"github.com/nats-io/nats.go"
 )

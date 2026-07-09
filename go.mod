@@ -1,4 +1,4 @@
-module github.com/evolution-foundation/evolution-go
+module github.com/FarooqiEarning/converso-whatsapp-api-go
 
 go 1.25.0
 

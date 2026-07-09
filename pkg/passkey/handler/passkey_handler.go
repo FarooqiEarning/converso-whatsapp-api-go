@@ -13,7 +13,7 @@ package handler
 import (
 	"net/http"
 
-	whatsmeow_service "github.com/evolution-foundation/evolution-go/pkg/whatsmeow/service"
+	whatsmeow_service "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/whatsmeow/service"
 	"github.com/gin-gonic/gin"
 	"go.mau.fi/whatsmeow/types"
 )

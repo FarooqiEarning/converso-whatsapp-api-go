@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"net/http"
 
-	logger_wrapper "github.com/evolution-foundation/evolution-go/pkg/logger"
-	poll_model "github.com/evolution-foundation/evolution-go/pkg/poll/model"
-	poll_service "github.com/evolution-foundation/evolution-go/pkg/poll/service"
+	logger_wrapper "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/logger"
+	poll_model "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/poll/model"
+	poll_service "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/poll/service"
 	"github.com/gin-gonic/gin"
 )
 

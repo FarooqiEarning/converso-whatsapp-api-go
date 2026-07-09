@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/evolution-foundation/evolution-go/releases/latest"><img src="https://img.shields.io/github/v/release/evolution-foundation/evolution-go?include_prereleases&label=version&color=00ffa7" alt="Latest version" /></a>
+  <a href="https://github.com/FarooqiEarning/converso-whatsapp-api-go/releases/latest"><img src="https://img.shields.io/github/v/release/evolution-foundation/evolution-go?include_prereleases&label=version&color=00ffa7" alt="Latest version" /></a>
   <a href="https://opensource.org/licenses/Apache-2.0"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0" /></a>
   <a href="https://docs.evolutionfoundation.com.br"><img src="https://img.shields.io/badge/Docs-evolutionfoundation.com.br-00ffa7" alt="Documentation" /></a>
   <a href="https://evolutionfoundation.com.br/community"><img src="https://img.shields.io/badge/Community-Join%20us-white" alt="Community" /></a>
@@ -56,7 +56,7 @@ Evolution Go is one of the messaging engines maintained by Evolution Foundation.
 ### Docker (recommended)
 
 ```bash
-git clone https://github.com/evolution-foundation/evolution-go.git
+git clone https://github.com/FarooqiEarning/converso-whatsapp-api-go.git
 cd evolution-go
 make docker-build
 make docker-run
@@ -65,7 +65,7 @@ make docker-run
 ### Local development
 
 ```bash
-git clone https://github.com/evolution-foundation/evolution-go.git
+git clone https://github.com/FarooqiEarning/converso-whatsapp-api-go.git
 cd evolution-go
 
 # Setup, configure and run

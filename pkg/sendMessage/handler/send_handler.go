@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	instance_model "github.com/evolution-foundation/evolution-go/pkg/instance/model"
-	send_service "github.com/evolution-foundation/evolution-go/pkg/sendMessage/service"
+	instance_model "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/instance/model"
+	send_service "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/sendMessage/service"
 	"github.com/gin-gonic/gin"
 )
 

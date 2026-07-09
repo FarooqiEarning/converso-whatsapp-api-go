@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/evolution-foundation/evolution-go/pkg/utils"
+	"github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/utils"
 	"github.com/gin-gonic/gin"
 	"github.com/gomessguii/logger"
 )

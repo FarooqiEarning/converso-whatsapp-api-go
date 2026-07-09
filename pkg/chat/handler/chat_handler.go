@@ -3,8 +3,8 @@ package chat_handler
 import (
 	"net/http"
 
-	chat_service "github.com/evolution-foundation/evolution-go/pkg/chat/service"
-	instance_model "github.com/evolution-foundation/evolution-go/pkg/instance/model"
+	chat_service "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/chat/service"
+	instance_model "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/instance/model"
 	"github.com/gin-gonic/gin"
 )
 

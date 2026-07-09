@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/evolution-foundation/evolution-go/pkg/config"
+	"github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/config"
 	"github.com/gomessguii/logger"
 	"gopkg.in/natefinch/lumberjack.v2"
 )

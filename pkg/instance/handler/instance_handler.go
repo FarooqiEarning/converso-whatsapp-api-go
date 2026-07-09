@@ -6,10 +6,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	config "github.com/evolution-foundation/evolution-go/pkg/config"
-	instance_model "github.com/evolution-foundation/evolution-go/pkg/instance/model"
-	instance_service "github.com/evolution-foundation/evolution-go/pkg/instance/service"
-	"github.com/evolution-foundation/evolution-go/pkg/utils"
+	config "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/config"
+	instance_model "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/instance/model"
+	instance_service "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/instance/service"
+	"github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/utils"
 )
 
 type InstanceHandler interface {

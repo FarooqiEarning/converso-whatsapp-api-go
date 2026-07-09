@@ -61,7 +61,7 @@ type WhatsmeowService interface {
 	ForceUpdateJid(instanceId string, number string) error
 	UpdateInstanceSettings(instanceId string) error
 	UpdateInstanceAdvancedSettings(instanceId string) error
-	GetPollService() poll_service.PollService // NOVO: Acesso ao serviço de polls
+	GetPollService() poll_service.PollService // NEW: Access to the polls service
 
 	// Passkey (WebAuthn) pairing bridge — read by the public ceremony endpoint,
 	// written by the whatsmeow event goroutine.
@@ -81,7 +81,7 @@ type whatsmeowService struct {
 	authDB             *sql.DB
 	messageRepository  message_repository.MessageRepository
 	labelRepository    label_repository.LabelRepository
-	pollService        poll_service.PollService // NOVO: Serviço de enquetes
+	pollService        poll_service.PollService // NEW: Polls service
 	config             *config.Config
 	killChannel        map[string](chan bool)
 	userInfoCache      *cache.Cache
@@ -114,7 +114,7 @@ type MyClient struct {
 	instanceRepository instance_repository.InstanceRepository
 	messageRepository  message_repository.MessageRepository
 	labelRepository    label_repository.LabelRepository
-	pollService        poll_service.PollService // NOVO: Serviço de enquetes
+	pollService        poll_service.PollService // NEW: Polls service
 	clientPointer      map[string]*whatsmeow.Client
 	myClientPointer    map[string]*MyClient
 	killChannel        map[string](chan bool)
@@ -174,17 +174,17 @@ type ProxyConfig struct {
 func (w whatsmeowService) ReconnectClient(instanceId string) error {
 	w.loggerWrapper.GetLogger(instanceId).LogInfo("[%s] Starting reconnection process - simulating restart", instanceId)
 
-	// Passo 1: Limpar conexão existente se houver
+	// Step 1: Clean existing connection if any
 	if client, exists := w.clientPointer[instanceId]; exists {
 		w.loggerWrapper.GetLogger(instanceId).LogInfo("[%s] Disconnecting existing client", instanceId)
 
-		// Desconectar o cliente WebSocket
+		// Disconnect the WebSocket client
 		if client.IsConnected() {
 			client.Disconnect()
 			w.loggerWrapper.GetLogger(instanceId).LogInfo("[%s] WebSocket disconnected", instanceId)
 		}
 
-		// Remover event handler se existir
+		// Remove event handler if it exists
 		if mycli, ok := w.myClientPointer[instanceId]; ok {
 			if mycli.eventHandlerID != 0 {
 				client.RemoveEventHandler(mycli.eventHandlerID)
@@ -193,10 +193,10 @@ func (w whatsmeowService) ReconnectClient(instanceId string) error {
 		}
 	}
 
-	// Passo 2: Limpar todos os recursos da instância
+	// Step 2: Clean all instance resources
 	w.loggerWrapper.GetLogger(instanceId).LogInfo("[%s] Cleaning up resources", instanceId)
 
-	// Enviar sinal de kill se o canal existir
+	// Send kill signal if channel exists
 	if killChan, exists := w.killChannel[instanceId]; exists {
 		select {
 		case killChan <- true:
@@ -206,18 +206,18 @@ func (w whatsmeowService) ReconnectClient(instanceId string) error {
 		}
 	}
 
-	// Remover das estruturas
+	// Remove from structures
 	delete(w.clientPointer, instanceId)
 	delete(w.myClientPointer, instanceId)
 	delete(w.killChannel, instanceId)
 
-	// Limpar cache de userInfo para esta instância
+	// Clear userInfo cache for this instance
 	if instance, err := w.instanceRepository.GetInstanceByID(instanceId); err == nil {
 		w.userInfoCache.Delete(instance.Token)
 		w.loggerWrapper.GetLogger(instanceId).LogInfo("[%s] UserInfo cache cleared for token: %s", instanceId, instance.Token)
 	}
 
-	// Passo 3: Atualizar status no banco
+	// Step 3: Update status in database
 	instance, err := w.instanceRepository.GetInstanceByID(instanceId)
 	if err != nil {
 		return fmt.Errorf("failed to get instance: %v", err)
@@ -230,10 +230,10 @@ func (w whatsmeowService) ReconnectClient(instanceId string) error {
 		w.loggerWrapper.GetLogger(instanceId).LogWarn("[%s] Failed to update disconnect status: %v", instanceId, err)
 	}
 
-	// Passo 4: Aguardar um pouco para garantir limpeza completa
+	// Step 4: Wait a bit to ensure complete cleanup
 	time.Sleep(2 * time.Second)
 
-	// Passo 5: Iniciar nova instância como se fosse a primeira vez
+	// Step 5: Start new instance as if it were the first time
 	w.loggerWrapper.GetLogger(instanceId).LogInfo("[%s] Starting fresh instance", instanceId)
 	return w.StartInstance(instanceId)
 }
@@ -269,7 +269,7 @@ func (w whatsmeowService) ForceUpdateJid(instanceId string, number string) error
 				return err
 			}
 
-			// Extrair o número da sessão do JID
+			// Extract session number from JID
 			parts := strings.Split(device.Jid, ":")
 			if len(parts) == 2 {
 				sessionPart := strings.Split(parts[1], "@")[0]
@@ -279,7 +279,7 @@ func (w whatsmeowService) ForceUpdateJid(instanceId string, number string) error
 					return err
 				}
 
-				// Atualizar se for a sessão mais recente
+				// Update if it is the most recent session
 				if session > latestSession {
 					latestSession = session
 					latestJid = device.Jid
@@ -287,7 +287,7 @@ func (w whatsmeowService) ForceUpdateJid(instanceId string, number string) error
 			}
 		}
 
-		// Atualizar a instância com o JID mais recente
+		// Update instance with the most recent JID
 		if latestJid != "" {
 			instance.Jid = latestJid
 			err = w.instanceRepository.UpdateJid(instanceId, latestJid)
@@ -403,11 +403,11 @@ func (w whatsmeowService) StartClient(cd *ClientData) {
 		}
 	}
 
-	// 🔒 FIX: Sempre criar logger, mesmo que WaDebug esteja vazio
-	// Usar "INFO" como nível mínimo para garantir que logs importantes apareçam
+	// 🔒 FIX: Always create logger, even if WaDebug is empty
+	// Use "INFO" as minimum level to ensure important logs appear
 	minLevel := w.config.WaDebug
 	if minLevel == "" {
-		minLevel = "INFO" // Nível mínimo para garantir que logs INFO apareçam
+		minLevel = "INFO" // Minimum level to ensure INFO logs appear
 	}
 	clientLog := waLog.Stdout("Client", minLevel, true)
 	client := whatsmeow.NewClient(deviceStore, clientLog)
@@ -479,7 +479,7 @@ func (w whatsmeowService) StartClient(cd *ClientData) {
 		instanceRepository: w.instanceRepository,
 		messageRepository:  w.messageRepository,
 		labelRepository:    w.labelRepository,
-		pollService:        w.pollService, // NOVO: Serviço de enquetes
+		pollService:        w.pollService, // NEW: Polls service
 		userInfoCache:      w.userInfoCache,
 		clientPointer:      w.clientPointer,
 		myClientPointer:    w.myClientPointer,
@@ -499,7 +499,7 @@ func (w whatsmeowService) StartClient(cd *ClientData) {
 
 	mycli.eventHandlerID = mycli.WAClient.AddEventHandler(mycli.myEventHandler)
 
-	// Armazena o MyClient no map para permitir atualizações posteriores
+	// Stores MyClient in the map to allow later updates
 	w.myClientPointer[cd.Instance.Id] = mycli
 
 	if client.Store.ID != nil {
@@ -507,11 +507,11 @@ func (w whatsmeowService) StartClient(cd *ClientData) {
 		err = client.Connect()
 		if err != nil {
 			if strings.Contains(err.Error(), "EOF") {
-				w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Erro de conexão WebSocket (EOF). Tentando reconectar em 5 segundos...", cd.Instance.Id)
+				w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] WebSocket connection error (EOF). Trying to reconnect in 5 seconds...", cd.Instance.Id)
 				time.Sleep(5 * time.Second)
 				err = client.Connect()
 				if err != nil {
-					w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Falha na segunda tentativa de conexão: %v", cd.Instance.Id, err)
+					w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Failed on second connection attempt: %v", cd.Instance.Id, err)
 					return
 				}
 			} else if strings.Contains(err.Error(), "username/password authentication failed") {
@@ -520,7 +520,7 @@ func (w whatsmeowService) StartClient(cd *ClientData) {
 				// Desabilita o proxy
 				client.SetProxy(nil)
 
-				// Tenta conectar sem proxy
+				// Try connecting without proxy
 				err = client.Connect()
 				if err != nil {
 					w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Failed to connect even without proxy: %v", cd.Instance.Id, err)
@@ -542,11 +542,11 @@ func (w whatsmeowService) StartClient(cd *ClientData) {
 		err = client.Connect()
 		if err != nil {
 			if strings.Contains(err.Error(), "EOF") {
-				w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Erro de conexão WebSocket (EOF). Tentando reconectar em 5 segundos...", cd.Instance.Id)
+				w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] WebSocket connection error (EOF). Trying to reconnect in 5 seconds...", cd.Instance.Id)
 				time.Sleep(5 * time.Second)
 				err = client.Connect()
 				if err != nil {
-					w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Falha na segunda tentativa de conexão: %v", cd.Instance.Id, err)
+					w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Failed on second connection attempt: %v", cd.Instance.Id, err)
 					return
 				}
 			} else if strings.Contains(err.Error(), "username/password authentication failed") {
@@ -555,7 +555,7 @@ func (w whatsmeowService) StartClient(cd *ClientData) {
 				// Desabilita o proxy
 				client.SetProxy(nil)
 
-				// Tenta conectar sem proxy
+				// Try connecting without proxy
 				err = client.Connect()
 				if err != nil {
 					w.loggerWrapper.GetLogger(cd.Instance.Id).LogError("[%s] Failed to connect even without proxy: %v", cd.Instance.Id, err)
@@ -581,7 +581,7 @@ func (w whatsmeowService) StartClient(cd *ClientData) {
 			delete(w.clientPointer, cd.Instance.Id)
 			delete(w.myClientPointer, cd.Instance.Id)
 
-			// Limpar cache de userInfo para esta instância
+			// Clear userInfo cache for this instance
 			w.userInfoCache.Delete(cd.Instance.Token)
 			w.loggerWrapper.GetLogger(cd.Instance.Id).LogInfo("[%s] UserInfo cache cleared for token: %s", cd.Instance.Id, cd.Instance.Token)
 
@@ -641,11 +641,11 @@ func schedulePresenceUpdates(mycli *MyClient) {
 	for {
 		select {
 		case <-ticker.C:
-			// Verificar se a instância ainda existe
+			// Check if instance still exists
 			_, err := mycli.instanceRepository.GetInstanceByID(mycli.userID)
 			if err != nil {
 				mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] Instance no longer exists, stopping presence updates", mycli.userID)
-				return // Encerra a goroutine se a instância não existir mais
+				return // Terminate goroutine if instance no longer exists
 			}
 
 			processPresenceUpdates(mycli)
@@ -656,7 +656,7 @@ func schedulePresenceUpdates(mycli *MyClient) {
 
 		case <-mycli.killChannel[mycli.userID]:
 			mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] Received kill signal, stopping presence updates", mycli.userID)
-			return // Encerra a goroutine quando receber sinal de kill
+			return // Terminate goroutine when kill signal is received
 		}
 	}
 }
@@ -1057,7 +1057,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 		openURL := "https://web.whatsapp.com/#wapk=" + wapk
 
 		mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo(
-			"[%s] Passkey required. Open this URL in a browser with the Evolution Passkey Helper extension:\n%s\n(ceremony token=%s, base=%s)",
+			"[%s] Passkey required. Open this URL in a browser with the Converso Whatsapp Api Passkey Helper extension:\n%s\n(ceremony token=%s, base=%s)",
 			mycli.userID, openURL, token, publicBase,
 		)
 
@@ -1182,7 +1182,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 			return
 		}
 
-		// Trata o caso especial onde Sender é @lid e SenderAlt é @s.whatsapp.net
+		// Handles the special case where Sender is @lid and SenderAlt is @s.whatsapp.net
 		// Neste caso, devemos inverter: Sender e Chat devem ser @s.whatsapp.net, SenderAlt deve ser @lid
 		senderStr := evt.Info.Sender.String()
 		senderAltStr := evt.Info.SenderAlt.String()
@@ -1198,7 +1198,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 			// Inverte: Sender e Chat recebem o @s.whatsapp.net, SenderAlt recebe o @lid
 			if cleanedWhatsAppJID, err := types.ParseJID(cleanSenderAlt); err == nil {
 				evt.Info.Sender = cleanedWhatsAppJID
-				// Se Chat também é @lid, atualiza para @s.whatsapp.net
+				// If Chat is also @lid, update to @s.whatsapp.net
 				if strings.Contains(chatStr, "@lid") {
 					evt.Info.Chat = cleanedWhatsAppJID
 				}
@@ -1287,7 +1287,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 
 				}
 
-				// NOVO: Salvar voto no banco de dados de forma NÃO-INVASIVA
+				// NEW: Save vote in database non-invasively
 				if mycli.pollService != nil {
 					go func() {
 						defer func() {
@@ -1310,16 +1310,16 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 						}
 
 						// Construir modelo de voto usando helper seguro
-						// evt.Info já passou pelo JID swap, então Sender = número real
+						// evt.Info has already undergone JID swap, so Sender = real number
 						pollVote := poll_service.BuildPollVoteFromEvent(
 							pollInfo,
 							&evt.Info,
 							decrypted,
-							"", // CompanyID não disponível no MyClient, será vazio
+							"", // CompanyID not available in MyClient, will be empty
 							mycli.Instance.Id,
 						)
 
-						// Salvar no banco com timeout de segurança
+						// Save in database with safety timeout
 						ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 						defer cancel()
 
@@ -1638,7 +1638,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 		}
 
 		// ===== BUTTON CLICK EVENT DETECTION =====
-		// Detecta cliques em botões e emite evento separado "ButtonClick"
+		// Detects button clicks and emits separate "ButtonClick" event
 		// Suporta 3 formatos: ButtonsResponseMessage, InteractiveResponseMessage (NativeFlow), TemplateButtonReplyMessage
 		var buttonClickData map[string]interface{}
 
@@ -1695,7 +1695,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 			mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] List selection detected: rowId=%s, title=%s", mycli.userID, resp.GetSingleSelectReply().GetSelectedRowID(), resp.GetTitle())
 		}
 
-		// Se detectou clique em botão, emite evento separado "ButtonClick"
+		// If button click detected, emits separate "ButtonClick" event
 		if buttonClickData != nil {
 			buttonClickMap := map[string]interface{}{
 				"event": "ButtonClick",
@@ -1837,7 +1837,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 		postMap["event"] = "LoggedOut"
 		mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] Logged out for reason %s", mycli.userID, evt.Reason.String())
 
-		// Limpar cache de userInfo para esta instância
+		// Clear userInfo cache for this instance
 		mycli.userInfoCache.Delete(mycli.Instance.Token)
 		mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] UserInfo cache cleared for token: %s", mycli.userID, mycli.Instance.Token)
 
@@ -1913,7 +1913,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 			// Rejeita a chamada
 			mycli.WAClient.RejectCall(context.Background(), evt.CallCreator, evt.CallID)
 
-			// Envia mensagem de rejeição se configurada
+			// Sends rejection message if configured
 			if mycli.Instance.MsgRejectCall != "" {
 				msg := &waE2E.Message{
 					ExtendedTextMessage: &waE2E.ExtendedTextMessage{
@@ -1956,7 +1956,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 		postMap["event"] = "ConnectFailure"
 		mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] Connection failed with reason %s", mycli.userID, evt.Reason.String())
 
-		// Limpar cache de userInfo para esta instância
+		// Clear userInfo cache for this instance
 		mycli.userInfoCache.Delete(mycli.Instance.Token)
 		mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] UserInfo cache cleared for token: %s", mycli.userID, mycli.Instance.Token)
 
@@ -1970,7 +1970,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 		doWebhook = true
 		postMap["event"] = "Disconnected"
 
-		// Limpar cache de userInfo para esta instância (mas não para reconexão automática)
+		// Clear userInfo cache for this instance (but not for automatic reconnection)
 		mycli.userInfoCache.Delete(mycli.Instance.Token)
 		mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] UserInfo cache cleared for token: %s", mycli.userID, mycli.Instance.Token)
 
@@ -2463,7 +2463,7 @@ func getExtensionFromMimeType(mimeType string) string {
 	case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
 		return ".pptx"
 	default:
-		// Se não encontrar um tipo conhecido, extrai a extensão do mimetype
+		// If a known type is not found, extract extension from mimetype
 		parts := strings.Split(mimeType, "/")
 		if len(parts) > 1 {
 			return "." + parts[1]
@@ -2483,7 +2483,7 @@ func (w *whatsmeowService) SendToGlobalQueues(eventType string, payload []byte, 
 		// Se AMQP_SPECIFIC_EVENTS estiver configurada, ela tem prioridade
 		if len(w.config.AmqpSpecificEvents) > 0 {
 			w.loggerWrapper.GetLogger(userId).LogInfo("[%s] Using AMQP_SPECIFIC_EVENTS (priority over AMQP_GLOBAL_EVENTS)", userId)
-			// Verifica se o evento específico está na lista
+			// Check if specific event is in the list
 			if utils.Find(w.config.AmqpSpecificEvents, eventType) {
 				shouldSendToAmqp = true
 				amqpQueueName = strings.ToLower(eventType)
@@ -2531,7 +2531,7 @@ func (w *whatsmeowService) SendToGlobalQueues(eventType string, payload []byte, 
 				return
 			}
 
-			// Verifica se o grupo de eventos está na lista
+			// Check if event group is in the list
 			if utils.Find(w.config.AmqpGlobalEvents, globalEventType) {
 				shouldSendToAmqp = true
 				amqpQueueName = strings.ToLower(eventType)
@@ -2539,7 +2539,7 @@ func (w *whatsmeowService) SendToGlobalQueues(eventType string, payload []byte, 
 			}
 		}
 
-		// Envia para RabbitMQ se necessário
+		// Send to RabbitMQ if necessary
 		if shouldSendToAmqp {
 			w.loggerWrapper.GetLogger(userId).LogInfo("[%s] Sending to AMQP queue: %s", userId, amqpQueueName)
 			err := w.rabbitmqProducer.Produce(amqpQueueName, payload, "global", userId)
@@ -2553,9 +2553,9 @@ func (w *whatsmeowService) SendToGlobalQueues(eventType string, payload []byte, 
 		}
 	}
 
-	// NATS: Mantém o comportamento original por enquanto (só NATS_GLOBAL_EVENTS)
+	// NATS: Keep original behavior for now (NATS_GLOBAL_EVENTS only)
 	if w.config.NatsGlobalEnabled {
-		// Mapeia o evento para grupo (necessário para NATS por enquanto)
+		// Maps event to group (needed for NATS for now)
 		var globalEventType string
 		switch eventType {
 		case "Message":
@@ -2588,7 +2588,7 @@ func (w *whatsmeowService) SendToGlobalQueues(eventType string, payload []byte, 
 			globalEventType = ""
 		}
 
-		// Verifica se o evento está na lista de eventos globais NATS
+		// Check if event is in NATS global events list
 		if globalEventType != "" && utils.Find(w.config.NatsGlobalEvents, globalEventType) {
 			queueName := strings.ToLower(eventType)
 			w.loggerWrapper.GetLogger(userId).LogInfo("[%s] Sending to NATS subject: %s", userId, queueName)
@@ -2631,11 +2631,11 @@ func fetchWhatsAppWebVersion() (*clientVersion, error) {
 
 	content := string(body)
 
-	// Múltiplas estratégias para encontrar client_revision
+	// Multiple strategies to find client_revision
 	patterns := []string{
 		`"client_revision":\s*(\d+)`,              // Formato direto
 		`\\"client_revision\\":\s*(\d+)`,          // Formato escaped
-		`client_revision\\?\\"?:[\s]*(\d+)`,       // Formato mais flexível
+		`client_revision\\?\\"?:[\s]*(\d+)`,       // More flexible format
 		`["']client_revision["'][\s]*:[\s]*(\d+)`, // Com aspas variadas
 	}
 
@@ -2646,10 +2646,10 @@ func fetchWhatsAppWebVersion() (*clientVersion, error) {
 		if len(matches) >= 2 {
 			clientRevision, err := strconv.Atoi(matches[1])
 			if err != nil {
-				continue // Tenta próximo padrão
+				continue // Try next pattern
 			}
 
-			// Log qual padrão funcionou
+			// Log which pattern worked
 			if clientRevision > 0 {
 				cachedWebVersion = &clientVersion{
 					Major: 2,
@@ -2662,8 +2662,8 @@ func fetchWhatsAppWebVersion() (*clientVersion, error) {
 		}
 	}
 
-	// Se chegou aqui, nenhum padrão funcionou - log do conteúdo para debug
-	// Mostra apenas uma parte para não logar muito
+	// If reached here, no pattern worked - log content for debug
+	// Show only a part to avoid excessive logging
 	previewLength := 500
 	if len(content) > previewLength {
 		content = content[:previewLength] + "..."
@@ -2675,7 +2675,7 @@ func fetchWhatsAppWebVersion() (*clientVersion, error) {
 func (w whatsmeowService) UpdateInstanceSettings(instanceId string) error {
 	w.loggerWrapper.GetLogger(instanceId).LogInfo("[%s] Updating instance settings in runtime", instanceId)
 
-	// Busca a instância atualizada do banco
+	// Fetch the updated instance from database
 	instance, err := w.instanceRepository.GetInstanceByID(instanceId)
 	if err != nil {
 		w.loggerWrapper.GetLogger(instanceId).LogError("[%s] Error getting instance from DB: %v", instanceId, err)
@@ -2689,7 +2689,7 @@ func (w whatsmeowService) UpdateInstanceSettings(instanceId string) error {
 		return fmt.Errorf("instance %s not found in runtime", instanceId)
 	}
 
-	// Atualiza as configurações no MyClient em execução
+	// Update settings in the running MyClient
 	myClient.Instance = instance
 	myClient.webhookUrl = instance.Webhook
 	myClient.rabbitmqEnable = instance.RabbitmqEnable
@@ -2716,7 +2716,7 @@ func (w whatsmeowService) UpdateInstanceSettings(instanceId string) error {
 
 	myClient.subscriptions = subscribedEvents
 
-	// Atualiza o cache do userInfo com as novas configurações
+	// Update userInfo cache with new settings
 	v := Values{map[string]string{
 		"Id":     instance.Id,
 		"Jid":    instance.Jid,
@@ -2734,7 +2734,7 @@ func (w whatsmeowService) UpdateInstanceSettings(instanceId string) error {
 func (w whatsmeowService) UpdateInstanceAdvancedSettings(instanceId string) error {
 	w.loggerWrapper.GetLogger(instanceId).LogInfo("[%s] Updating advanced settings in runtime", instanceId)
 
-	// Busca a instância atualizada do banco
+	// Fetch the updated instance from database
 	instance, err := w.instanceRepository.GetInstanceByID(instanceId)
 	if err != nil {
 		w.loggerWrapper.GetLogger(instanceId).LogError("[%s] Error getting instance from DB: %v", instanceId, err)
@@ -2748,7 +2748,7 @@ func (w whatsmeowService) UpdateInstanceAdvancedSettings(instanceId string) erro
 		return fmt.Errorf("instance %s not found in runtime", instanceId)
 	}
 
-	// Atualiza a instância no MyClient com as advanced settings atualizadas
+	// Update instance in MyClient with updated advanced settings
 	myClient.Instance = instance
 
 	w.loggerWrapper.GetLogger(instanceId).LogInfo("[%s] Advanced settings updated in runtime successfully", instanceId)
@@ -2815,7 +2815,7 @@ func NewWhatsmeowService(
 		authDB:             authDB,
 		messageRepository:  messageRepository,
 		labelRepository:    labelRepository,
-		pollService:        pollSvc, // NOVO: Serviço de enquetes
+		pollService:        pollSvc, // NEW: Polls service
 		config:             config,
 		killChannel:        killChannel,
 		userInfoCache:      cache.New(5*time.Minute, 10*time.Minute),
@@ -2834,7 +2834,7 @@ func NewWhatsmeowService(
 	}
 }
 
-// GetPollService retorna o serviço de polls (evita dupla inicialização)
+// GetPollService returns the polls service (prevents double initialization)
 func (w *whatsmeowService) GetPollService() poll_service.PollService {
 	return w.pollService
 }
@@ -2884,10 +2884,10 @@ func (w *whatsmeowService) ConfirmPasskey(instanceId string) error {
 // cleanSenderID remove a parte ":numero" do sender ID para exibir apenas o remoteJid correto
 // Exemplo: "557499879409:3@s.whatsapp.net" -> "557499879409@s.whatsapp.net"
 func cleanSenderID(senderID string) string {
-	// Procura pelo padrão ":numero" antes do @
+	// Search for pattern ":number" before @
 	if colonIndex := strings.Index(senderID, ":"); colonIndex != -1 {
 		if atIndex := strings.Index(senderID, "@"); atIndex != -1 && colonIndex < atIndex {
-			// Remove a parte ":numero" mantendo apenas o número principal e o domínio
+			// Remove ":number" part, keeping only the main number and domain
 			return senderID[:colonIndex] + senderID[atIndex:]
 		}
 	}

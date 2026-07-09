@@ -14,14 +14,14 @@ var upgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
 	WriteBufferSize: 1024,
 	CheckOrigin: func(r *http.Request) bool {
-		logger.LogInfo("Verificando origem da conexão WebSocket")
+		logger.LogInfo("Checking WebSocket connection origin")
 		return true
 	},
 }
 
 type websocketProducer struct {
-	clients       map[string]*websocket.Conn // conexões específicas por instância
-	broadcast     []*websocket.Conn          // conexões que recebem todos os eventos
+	clients       map[string]*websocket.Conn // specific connections per instance
+	broadcast     []*websocket.Conn          // connections receiving all events
 	clientsMux    sync.RWMutex
 	loggerWrapper *logger_wrapper.LoggerManager
 }
@@ -35,16 +35,16 @@ func NewWebsocketProducer(loggerWrapper *logger_wrapper.LoggerManager) *websocke
 	}
 }
 
-// ServeWs lida com as requisições de upgrade para websocket
+// ServeWs handles WebSocket upgrade requests
 func ServeWs(w http.ResponseWriter, r *http.Request, instanceId string, producer *websocketProducer) {
-	logger.LogInfo("Iniciando upgrade da conexão WebSocket")
+	logger.LogInfo("Starting WebSocket connection upgrade")
 	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
-		logger.LogError("Erro ao fazer upgrade da conexão websocket: %v", err)
+		logger.LogError("Error upgrading WebSocket connection: %v", err)
 		return
 	}
 
-	logger.LogInfo("Conexão WebSocket estabelecida com sucesso")
+	logger.LogInfo("WebSocket connection established successfully")
 
 	if instanceId == "" {
 		producer.AddBroadcastClient(conn)
@@ -52,7 +52,7 @@ func ServeWs(w http.ResponseWriter, r *http.Request, instanceId string, producer
 		producer.AddClient(instanceId, conn)
 	}
 
-	// Goroutine para limpar conexão quando fechada
+	// Goroutine to clean connection when closed
 	go func() {
 		for {
 			_, _, err := conn.ReadMessage()
@@ -92,14 +92,14 @@ func (p *websocketProducer) AddClient(instanceID string, conn *websocket.Conn) {
 	p.clientsMux.Lock()
 	defer p.clientsMux.Unlock()
 	p.clients[instanceID] = conn
-	p.loggerWrapper.GetLogger(instanceID).LogInfo("Cliente websocket adicionado para instância: %s", instanceID)
+	p.loggerWrapper.GetLogger(instanceID).LogInfo("WebSocket client added for instance: %s", instanceID)
 }
 
 func (p *websocketProducer) RemoveClient(instanceID string) {
 	p.clientsMux.Lock()
 	defer p.clientsMux.Unlock()
 	delete(p.clients, instanceID)
-	p.loggerWrapper.GetLogger(instanceID).LogInfo("Cliente websocket removido para instância: %s", instanceID)
+	p.loggerWrapper.GetLogger(instanceID).LogInfo("WebSocket client removed for instance: %s", instanceID)
 }
 
 func (p *websocketProducer) Produce(queueName string, payload []byte, instanceID string, _ string) error {
@@ -111,15 +111,15 @@ func (p *websocketProducer) Produce(queueName string, payload []byte, instanceID
 	p.clientsMux.RLock()
 	defer p.clientsMux.RUnlock()
 
-	// Envia para cliente específico da instância
+	// Sends to specific client of the instance
 	if client, exists := p.clients[instanceID]; exists {
 		err := client.WriteJSON(message)
 		if err != nil {
 			p.loggerWrapper.GetLogger(instanceID).LogError("Erro ao enviar mensagem websocket para %s: %v", instanceID, err)
-			// Não remove o cliente aqui pois estamos com o RLock
+			// Does not remove client here because we hold RLock
 			return err
 		}
-		p.loggerWrapper.GetLogger(instanceID).LogInfo("Mensagem websocket enviada com sucesso para instância %s na fila %s", instanceID, queueName)
+		p.loggerWrapper.GetLogger(instanceID).LogInfo("WebSocket message successfully sent to instance %s on queue %s", instanceID, queueName)
 	}
 
 	// Envia para todos os clientes broadcast
@@ -134,7 +134,7 @@ func (p *websocketProducer) Produce(queueName string, payload []byte, instanceID
 	return nil
 }
 
-// CreateGlobalQueues não faz nada para websocket producer
+// CreateGlobalQueues does nothing for websocket producer
 func (p *websocketProducer) CreateGlobalQueues() error {
 	return nil
 }

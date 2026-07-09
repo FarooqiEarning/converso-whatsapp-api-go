@@ -28,7 +28,7 @@ type PollResults struct {
 	Voters        []VoterInfo    `json:"voters"`
 }
 
-// VoterInfo representa informações de um votante
+// VoterInfo represents information of a voter
 type VoterInfo struct {
 	Jid             string    `json:"jid"`
 	Phone           string    `json:"phone,omitempty"`

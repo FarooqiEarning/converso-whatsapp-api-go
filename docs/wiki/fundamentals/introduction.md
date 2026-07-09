@@ -1,12 +1,12 @@
-# Introdução ao Evolution GO
+# Introdução ao Converso Whatsapp Api GO
 
 ## Visão Geral
 
-Evolution GO é um gateway de API WhatsApp construído em Go que fornece uma interface RESTful para integração com o protocolo WhatsApp Web. Funciona como camada de abstração entre aplicações e o WhatsApp, permitindo automação de mensagens, gerenciamento de múltiplas instâncias e integração através de APIs padronizadas.
+Converso Whatsapp Api GO é um gateway de API WhatsApp construído em Go que fornece uma interface RESTful para integração com o protocolo WhatsApp Web. Funciona como camada de abstração entre aplicações e o WhatsApp, permitindo automação de mensagens, gerenciamento de múltiplas instâncias e integração através de APIs padronizadas.
 
 O projeto utiliza a biblioteca [whatsmeow](https://github.com/tulir/whatsmeow), uma implementação Go do protocolo WhatsApp Web Multi-Device, e adiciona sobre ela recursos empresariais como APIs REST, sistema de eventos, persistência de dados e gerenciamento multi-instância.
 
-## O que o Evolution GO oferece
+## O que o Converso Whatsapp Api GO oferece
 
 ### Comunicação via API REST
 
@@ -37,13 +37,13 @@ Receba notificações em tempo real através de:
 
 - **Dual Database** - Separação entre dados de autenticação e usuários
 - **PostgreSQL** - Banco principal para produção
-- **SQLite** - Alternativa para desenvolvimento
+- **SQLite** - Alternativa para development
 - **MinIO/S3** - Armazenamento de mídia escalável
 - Pool de conexões otimizado
 
 ## Arquitetura
 
-O Evolution GO segue arquitetura em camadas:
+O Converso Whatsapp Api GO segue arquitetura em camadas:
 
 ```
 ┌─────────────────────────────────────────┐
@@ -78,7 +78,7 @@ A [whatsmeow](https://github.com/tulir/whatsmeow) implementa o protocolo WhatsAp
 - Sincronização de mensagens
 - Gerenciamento de sessões
 
-O Evolution GO utiliza a whatsmeow como base e adiciona camada empresarial com APIs REST, gerenciamento de múltiplas instâncias, sistema de eventos e persistência.
+O Converso Whatsapp Api GO utiliza a whatsmeow como base e adiciona camada empresarial com APIs REST, gerenciamento de múltiplas instâncias, sistema de eventos e persistência.
 
 ## Casos de Uso
 
@@ -185,8 +185,8 @@ O sistema coleta métricas anônimas para melhorias:
 
 ```bash
 # Clonar repositório
-git clone https://git.evoai.app/Evolution/evolution-go.git
-cd evolution-go
+git clone https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go.git
+cd converso-whatsapp-api-go
 
 # Configurar ambiente
 cp .env.example .env
@@ -202,7 +202,7 @@ O servidor estará disponível em `http://localhost:4000` com documentação Swa
 
 ## Diferencial
 
-| Aspecto | Evolution GO | WhatsApp Business API |
+| Aspecto | Converso Whatsapp Api GO | WhatsApp Business API |
 |---------|--------------|----------------------|
 | Licença | Apache 2.0 | Proprietária |
 | Custo | Gratuito | Pago por mensagem |
@@ -217,26 +217,26 @@ O servidor estará disponível em `http://localhost:4000` com documentação Swa
 - **[Instalação](./installation.md)** - Guia completo de instalação
 - **[Configuração](./configuration.md)** - Variáveis de ambiente
 - **[Início Rápido](./quickstart.md)** - Primeiro uso prático
-- **[API Overview](../guias-api/api-overview.md)** - Estrutura da API
-- **[Arquitetura](../conceitos-core/architecture.md)** - Design do sistema
+- **[API Overview](../api-guides/api-overview.md)** - Estrutura da API
+- **[Arquitetura](../core-concepts/architecture.md)** - Design do sistema
 
 ## Suporte
 
-- **Grupo WhatsApp**: [evolution-api.com/whatsapp](https://evolution-api.com/whatsapp)
-- **Discord**: [evolution-api.com/discord](https://evolution-api.com/discord)
+- **Grupo WhatsApp**: [converso-whatsapp-api-api.com/whatsapp](https://converso-whatsapp-api-api.com/whatsapp)
+- **Discord**: [converso-whatsapp-api-api.com/discord](https://converso-whatsapp-api-api.com/discord)
 - **GitHub Issues**: [github.com/FarooqiEarning/converso-whatsapp-api-go](https://github.com/FarooqiEarning/converso-whatsapp-api-go/issues)
-- **Documentação**: [doc.evolution-api.com](https://doc.evolution-api.com)
+- **Documentação**: [doc.converso-whatsapp-api-api.com](https://doc.converso-whatsapp-api-api.com)
 
 ## Licença
 
 Apache License 2.0 com condições adicionais:
 
 1. Logo e informações de copyright não podem ser removidas das interfaces
-2. Uso do Evolution GO deve ser notificado/creditado no sistema que o utiliza
+2. Uso do Converso Whatsapp Api GO deve ser notificado/creditado no sistema que o utiliza
 
 Detalhes completos: [apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0)
 
 ---
 
 **Versão**: 1.0.0
-**Mantido por**: Equipe Evolution API
+**Mantido por**: Equipe Converso Whatsapp API

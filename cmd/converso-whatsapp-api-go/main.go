@@ -326,9 +326,9 @@ func initPostgresAuthDB(config *config.Config) (*sql.DB, error) {
 	return db, nil
 }
 
-// @title Evolution GO
+// @title Converso Whatsapp Api GO
 // @version 1.0
-// @description Evolution GO - whatsmeow
+// @description Converso Whatsapp Api GO - whatsmeow
 func main() {
 	flag.Parse()
 	if *devMode {
@@ -340,7 +340,7 @@ func main() {
 
 	cfg := config.Load()
 
-	logger.LogInfo("Starting Evolution GO version %s", version)
+	logger.LogInfo("Starting Converso Whatsapp Api GO version %s", version)
 
 	startTime := time.Now()
 
@@ -374,7 +374,7 @@ func main() {
 	if err := core.MigrateDB(); err != nil {
 		log.Fatal("Failed to migrate runtime_configs: ", err)
 	}
-	tier := "evolution-go"
+	tier := "converso-whatsapp-api-go"
 	runtimeCtx := core.InitializeRuntime(tier, version, cfg.GlobalApiKey)
 
 	var conn *amqp.Connection

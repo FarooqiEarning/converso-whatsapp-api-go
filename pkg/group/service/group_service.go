@@ -544,7 +544,7 @@ func (g *groupService) GetGroupRequestParticipants(data *GetGroupRequestParticip
 
 	g.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Retrieved %d pending group requests", instance.Id, len(requests))
 
-	// Enriquecer com informações de usuário (PushName)
+	// Enrich with user information (PushName)
 	enrichedRequests := make([]EnrichedGroupParticipantRequest, len(requests))
 	jidsToFetch := make([]types.JID, 0, len(requests))
 
@@ -554,7 +554,7 @@ func (g *groupService) GetGroupRequestParticipants(data *GetGroupRequestParticip
 		}
 	}
 
-	// Buscar informações de usuário em lote
+	// Fetch user information in batch
 	userInfoMap := make(map[types.JID]types.UserInfo)
 	if len(jidsToFetch) > 0 {
 		userInfoMap, err = client.GetUserInfo(context.Background(), jidsToFetch)
@@ -576,13 +576,13 @@ func (g *groupService) GetGroupRequestParticipants(data *GetGroupRequestParticip
 		lookupJID := req.JID
 
 		if userInfo, found := userInfoMap[lookupJID]; found {
-			// VerifiedName é ponteiro, verificar se não é nil
+			// VerifiedName is a pointer, check if not nil
 			if userInfo.VerifiedName != nil && userInfo.VerifiedName.Details.GetVerifiedName() != "" {
 				enrichedRequests[i].PushName = userInfo.VerifiedName.Details.GetVerifiedName()
 			}
 		}
 
-		// Tentar obter do store de contatos se não tiver VerifiedName
+		// Try to obtain from contact store if VerifiedName is not present
 		if enrichedRequests[i].PushName == "" && client.Store.Contacts != nil {
 			if contactInfo, err := client.Store.Contacts.GetContact(context.Background(), lookupJID); err == nil && contactInfo.PushName != "" {
 				enrichedRequests[i].PushName = contactInfo.PushName

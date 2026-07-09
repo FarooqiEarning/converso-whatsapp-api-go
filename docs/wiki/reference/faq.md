@@ -1,17 +1,17 @@
 # FAQ - Perguntas Frequentes
 
-Respostas para questões comuns sobre o Evolution GO.
+Respostas para questões comuns sobre o Converso Whatsapp Api GO.
 
 ## Visão Geral
 
-### O que é Evolution GO?
+### O que é Converso Whatsapp Api GO?
 
 Gateway de API WhatsApp construído em Go que fornece interface RESTful para comunicação com o protocolo WhatsApp Web. Permite automação de mensagens, gerenciamento multi-instância e integração via APIs padronizadas.
 
-### Diferença entre Evolution GO e Evolution API (Node.js)?
+### Diferença entre Converso Whatsapp Api GO e Converso Whatsapp API (Node.js)?
 
-- **Evolution GO**: Implementação em Go, foco em performance e baixo consumo de recursos
-- **Evolution API V2**: Implementação em Node.js/TypeScript, maior maturidade e conjunto de features
+- **Converso Whatsapp Api GO**: Implementação em Go, foco em performance e baixo consumo de recursos
+- **Converso Whatsapp API V2**: Implementação em Node.js/TypeScript, maior maturidade e conjunto de features
 
 Ambos utilizam a biblioteca whatsmeow para conexão com WhatsApp.
 
@@ -30,7 +30,7 @@ Sim. É possível gerenciar quantas instâncias forem necessárias, cada uma rep
 - Suporte a conexões concorrentes
 - Recursos empresariais (replicação, backup incremental)
 
-SQLite é adequado apenas para desenvolvimento/testes.
+SQLite é adequado apenas para development/testes.
 
 ### Geração de API Key
 
@@ -101,7 +101,7 @@ Eventos serão enviados via POST HTTP para o endpoint configurado.
 
 **Diagnóstico**:
 ```bash
-docker-compose logs -f evolution-go
+docker-compose logs -f converso-whatsapp-api-go
 ```
 
 **Soluções**:
@@ -132,7 +132,7 @@ docker-compose logs -f evolution-go
 - URL acessível publicamente (não localhost)
 - Endpoint retorna status 200
 - Firewall/proxy não bloqueando
-- Logs: `docker-compose logs -f evolution-go | grep webhook`
+- Logs: `docker-compose logs -f converso-whatsapp-api-go | grep webhook`
 
 ---
 
@@ -242,12 +242,12 @@ WhatsApp limita envios para números não salvos na agenda. Boas práticas:
 
 ### Contribuição
 
-Consulte [Guia de Contribuição](../desenvolvimento/contributing.md) para processo de contribuição ao projeto.
+Consulte [Guia de Contribuição](../development/contributing.md) para processo de contribuição ao projeto.
 
 ### Reporte de Bugs
 
-Utilize [Issues no GitLab](https://git.evoai.app/Evolution/evolution-go/issues) incluindo:
-- Versão do Evolution GO
+Utilize [Issues no GitLab](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/issues) incluindo:
+- Versão do Converso Whatsapp Api GO
 - Ambiente (Docker/local, SO)
 - Steps to reproduce
 - Logs relevantes
@@ -258,17 +258,17 @@ Utilize [Issues no GitLab](https://git.evoai.app/Evolution/evolution-go/issues) 
 ## Recursos
 
 ### Documentação
-- [Guia de Instalação](../fundamentos/installation.md)
-- [Configuração](../fundamentos/configuration.md)
+- [Guia de Instalação](../fundamentals/installation.md)
+- [Configuração](../fundamentals/configuration.md)
 - [Referência de API](./api-reference.md)
 - [Swagger UI](http://localhost:4000/swagger/index.html)
 
 ### Suporte
-- [Issues GitLab](https://git.evoai.app/Evolution/evolution-go/issues)
-- [Documentação Completa](https://git.evoai.app/Evolution/evolution-go/-/wikis)
+- [Issues GitLab](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/issues)
+- [Documentação Completa](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/-/wikis)
 
 ---
 
-**Não encontrou resposta?** Abra uma [issue](https://git.evoai.app/Evolution/evolution-go/issues) com sua questão.
+**Não encontrou resposta?** Abra uma [issue](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/issues) com sua questão.
 
-**Documentação Evolution GO v1.0**
+**Documentação Converso Whatsapp Api GO v1.0**

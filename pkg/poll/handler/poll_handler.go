@@ -19,7 +19,7 @@ type PollHandler struct {
 	loggerWrapper *logger_wrapper.LoggerManager
 }
 
-// NewPollHandler cria handler usando PollService existente (evita dupla inicialização)
+// NewPollHandler creates handler using existing PollService (prevents double initialization)
 func NewPollHandler(pollService poll_service.PollService, loggerWrapper *logger_wrapper.LoggerManager) *PollHandler {
 	return &PollHandler{
 		pollService:   pollService,
@@ -29,7 +29,7 @@ func NewPollHandler(pollService poll_service.PollService, loggerWrapper *logger_
 
 // GetPollResults retorna os resultados de uma enquete
 // @Summary Get poll results
-// @Description Retorna todos os votos de uma enquete específica
+// @Description Returns all votes of a specific poll
 // @Tags Polls
 // @Accept json
 // @Produce json
@@ -42,7 +42,7 @@ func NewPollHandler(pollService poll_service.PollService, loggerWrapper *logger_
 func (h *PollHandler) GetPollResults(c *gin.Context) {
 	pollMessageID := c.Param("pollMessageId")
 
-	// Pegar instance do contexto de autenticação
+	// Get instance from authentication context
 	instanceInterface, exists := c.Get("instance")
 	if !exists {
 		h.loggerWrapper.GetLogger("poll-handler").LogWarn("[POLL] Instance not found in context")
@@ -68,7 +68,7 @@ func (h *PollHandler) GetPollResults(c *gin.Context) {
 
 	instanceID := instance.Id
 
-	// Validações de segurança
+	// Security validations
 	if pollMessageID == "" {
 		h.loggerWrapper.GetLogger("poll-handler").LogWarn("[POLL] Missing pollMessageId")
 		c.JSON(http.StatusBadRequest, gin.H{

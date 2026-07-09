@@ -1,6 +1,6 @@
 # Visão Geral da API
 
-Guia completo para usar a API REST do Evolution GO.
+Guia completo para usar a API REST do Converso Whatsapp Api GO.
 
 ## Base URL
 
@@ -109,33 +109,9 @@ Interagir com mensagens enviadas/recebidas
 - `POST /message/downloadmedia` - Baixar mídia
 - `POST /message/status` - Ver status de entrega
 
-### Usuários
-Gerenciar perfil e contatos
-- `POST /user/info` - Informações do usuário
-- `POST /user/check` - Verificar se número existe
-- `POST /user/avatar` - Obter avatar
-- `GET /user/contacts` - Listar contatos
-- `GET /user/privacy` - Ver configurações de privacidade
-- `POST /user/privacy` - Configurar privacidade
-- `POST /user/block` - Bloquear contato
-- `POST /user/unblock` - Desbloquear contato
-- `GET /user/blocklist` - Ver lista de bloqueados
-- `POST /user/profilePicture` - Alterar foto de perfil
-- `POST /user/profileName` - Alterar nome
-- `POST /user/profileStatus` - Alterar status/recado
+QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS
 
-### Grupos
-Gerenciar grupos WhatsApp
-- `GET /group/list` - Listar todos os grupos
-- `POST /group/create` - Criar grupo
-- `POST /group/info` - Informações do grupo
-- `POST /group/invitelink` - Obter link de convite
-- `POST /group/photo` - Alterar foto do grupo
-- `POST /group/name` - Alterar nome
-- `POST /group/description` - Alterar descrição
-- `POST /group/participant` - Gerenciar participantes (adicionar/remover/promover)
-- `POST /group/join` - Entrar via link
-- `POST /group/leave` - Sair do grupo
+QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS
 
 ### Chats
 Gerenciar conversas
@@ -199,7 +175,7 @@ Número do WhatsApp (DDI + DDD + Número)
 }
 ```
 
-O Evolution GO formata automaticamente números quando necessário.
+O Converso Whatsapp Api GO formata automaticamente números quando necessário.
 
 ## Paginação
 
@@ -335,7 +311,7 @@ Certifique-se de que criou a instância primeiro
 - [API de Instâncias](./api-instances.md) - Gerenciar instâncias
 - [API de Mensagens](./api-messages.md) - Enviar mensagens
 - [API de Grupos](./api-groups.md) - Gerenciar grupos
-- [Sistema de Eventos](../recursos-avancados/events-system.md) - Webhooks e eventos
+- [Sistema de Eventos](../advanced-features/events-system.md) - Webhooks e eventos
 
 ---
 

@@ -185,7 +185,7 @@ type Button struct {
 	// Code placed in the clipboard when type=copy.
 	CopyCode string `json:"copyCode,omitempty" example:"PROMO2026"`
 	// Target URL when type=url.
-	URL string `json:"url,omitempty" example:"https://evolutionapi.com"`
+	URL string `json:"url,omitempty" example:"https://converso-whatsapp-apiapi.com"`
 	// Destination phone number (E.164) when type=call.
 	PhoneNumber string `json:"phoneNumber,omitempty" example:"+5582988898565"`
 	// ISO currency code for type=pix (e.g. BRL).
@@ -216,7 +216,7 @@ type ButtonStruct struct {
 	// Body description text (required).
 	Description string `json:"description" example:"Confira as condicoes abaixo"`
 	// Footer text (required).
-	Footer string `json:"footer" example:"Evolution GO"`
+	Footer string `json:"footer" example:"Converso Whatsapp Api GO"`
 	// Buttons array. See combination rules on the parent type description.
 	Buttons []Button `json:"buttons"`
 	// Typing delay (milliseconds) applied before sending the message.
@@ -266,7 +266,7 @@ type ListStruct struct {
 	// Label of the button that opens the list. Defaults to "Ver Menu" when empty.
 	ButtonText string `json:"buttonText" example:"Abrir cardapio"`
 	// Footer text (required).
-	FooterText string `json:"footerText" example:"Evolution GO"`
+	FooterText string `json:"footerText" example:"Converso Whatsapp Api GO"`
 	// Sections with rows. At least one section with one row is required.
 	Sections []Section `json:"sections"`
 	// Typing delay (milliseconds) applied before sending the message.
@@ -350,7 +350,7 @@ type CarouselStruct struct {
 	// Optional message body shown above the cards.
 	Body string `json:"body,omitempty" example:"Confira nossas novidades!"`
 	// Optional message footer shown below the cards.
-	Footer string `json:"footer,omitempty" example:"Evolution GO"`
+	Footer string `json:"footer,omitempty" example:"Converso Whatsapp Api GO"`
 	// Typing delay (milliseconds) applied before sending the message.
 	Delay int32 `json:"delay,omitempty" example:"1200"`
 	// If false, skips automatic formatting/validation of `number` into a JID.
@@ -602,7 +602,7 @@ func findURL(text string) string {
 }
 
 func (s *sendService) SendText(data *TextStruct, instance *instance_model.Instance) (*MessageSendStruct, error) {
-	return s.sendTextWithRetry(data, instance, 3) // 3 tentativas máximas
+	return s.sendTextWithRetry(data, instance, 3) // 3 maximum attempts
 }
 
 func (s *sendService) sendTextWithRetry(data *TextStruct, instance *instance_model.Instance, maxRetries int) (*MessageSendStruct, error) {
@@ -832,7 +832,7 @@ func convertAudioWithApi(apiUrl string, apiKey string, convertData ConvertAudio)
 
 	req, err := http.NewRequest("POST", apiUrl, &requestBody)
 	if err != nil {
-		return nil, 0, fmt.Errorf("erro ao criar a requisição: %v", err)
+		return nil, 0, fmt.Errorf("error creating request: %v", err)
 	}
 
 	req.Header.Set("Content-Type", writer.FormDataContentType())
@@ -841,7 +841,7 @@ func convertAudioWithApi(apiUrl string, apiKey string, convertData ConvertAudio)
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, 0, fmt.Errorf("erro ao enviar a requisição: %v", err)
+		return nil, 0, fmt.Errorf("error sending request: %v", err)
 	}
 	defer resp.Body.Close()
 
@@ -851,7 +851,7 @@ func convertAudioWithApi(apiUrl string, apiKey string, convertData ConvertAudio)
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, 0, fmt.Errorf("requisição falhou com status: %d, resposta: %s", resp.StatusCode, string(body))
+		return nil, 0, fmt.Errorf("request failed with status: %d, response: %s", resp.StatusCode, string(body))
 	}
 
 	var apiResponse ApiResponse
@@ -862,7 +862,7 @@ func convertAudioWithApi(apiUrl string, apiKey string, convertData ConvertAudio)
 
 	base64ToBytes, err := base64.StdEncoding.DecodeString(apiResponse.Audio)
 	if err != nil {
-		return nil, 0, fmt.Errorf("erro ao decodificar o áudio: %v", err)
+		return nil, 0, fmt.Errorf("error decoding audio: %v", err)
 	}
 
 	return base64ToBytes, apiResponse.Duration, nil
@@ -923,7 +923,7 @@ func convertAudioToOpusWithDuration(inputData []byte) ([]byte, int, error) {
 	splitTime := strings.Split(outputText, "time=")
 
 	if len(splitTime) < 2 {
-		return nil, 0, errors.New("duração não encontrada")
+		return nil, 0, errors.New("duration not found")
 	}
 
 	// Use the last occurrence of time= in case there are multiple
@@ -932,7 +932,7 @@ func convertAudioToOpusWithDuration(inputData []byte) ([]byte, int, error) {
 	re := regexp.MustCompile(`(\d+):(\d+):(\d+\.\d+)`)
 	matches := re.FindStringSubmatch(timeString)
 	if len(matches) != 4 {
-		return nil, 0, errors.New("formato de duração não encontrado")
+		return nil, 0, errors.New("duration format not found")
 	}
 
 	hours, _ := strconv.ParseFloat(matches[1], 64)
@@ -1008,12 +1008,12 @@ func (s *sendService) sendMediaFileWithRetry(data *MediaStruct, fileData []byte,
 			return nil, errors.New("invalid media type")
 		}
 
-		// Detectar se é newsletter para usar upload sem criptografia
+		// Detect if it is a newsletter to use unencrypted upload
 		isNewsletter := strings.Contains(data.Number, "@newsletter")
 
-		// Validar se é documento em newsletter (não suportado)
+		// Validate if document is in a newsletter (not supported)
 		if isNewsletter && data.Type == "document" {
-			return nil, errors.New("documentos não são suportados em canais do WhatsApp. Use imagem, vídeo, áudio ou enquete")
+			return nil, errors.New("documents are not supported in WhatsApp channels. Use image, video, audio or poll")
 		}
 
 		s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] SendMediaFile - Upload iniciado (Newsletter: %v)...", instance.Id, isNewsletter)
@@ -1244,14 +1244,14 @@ func (s *sendService) sendMediaUrlWithRetry(data *MediaStruct, instance *instanc
 		}
 		defer resp.Body.Close()
 
-		s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Download concluído em %v. Lendo dados...", instance.Id, time.Since(startTime))
+		s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Download completed in %v. Reading data...", instance.Id, time.Since(startTime))
 
 		downloadStart := time.Now()
 		fileData, err := io.ReadAll(resp.Body)
 		if err != nil {
 			return nil, err
 		}
-		s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Leitura dos dados concluída em %v. Tamanho: %d bytes", instance.Id, time.Since(downloadStart), len(fileData))
+		s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Reading of data completed in %v. Size: %d bytes", instance.Id, time.Since(downloadStart), len(fileData))
 
 		mime, _ := mimetype.DetectReader(bytes.NewReader(fileData))
 		mimeType := mime.String()
@@ -1283,16 +1283,16 @@ func (s *sendService) sendMediaUrlWithRetry(data *MediaStruct, instance *instanc
 			}
 			uploadType = whatsmeow.MediaVideo
 		case "audio":
-			s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Iniciando conversão de áudio...", instance.Id)
+			s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Starting audio conversion...", instance.Id)
 			converterApiUrl := s.config.ApiAudioConverter
 			converterApiKey := s.config.ApiAudioConverterKey
 			var convertedData []byte
 			var err error
 			if converterApiUrl == "" {
-				s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Usando conversão local...", instance.Id)
+				s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Using local conversion...", instance.Id)
 				convertedData, duration, err = convertAudioToOpusWithDuration(fileData)
 			} else {
-				s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Usando API de conversão...", instance.Id)
+				s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Using conversion API...", instance.Id)
 				convertedData, duration, err = convertAudioWithApi(converterApiUrl, converterApiKey, ConvertAudio{Base64: base64.StdEncoding.EncodeToString(fileData)})
 			}
 			if err != nil {
@@ -1301,19 +1301,19 @@ func (s *sendService) sendMediaUrlWithRetry(data *MediaStruct, instance *instanc
 			fileData = convertedData
 			mimeType = "audio/ogg; codecs=opus"
 			uploadType = whatsmeow.MediaAudio
-			s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Conversão de áudio concluída em %v", instance.Id, time.Since(processingStart))
+			s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Audio conversion completed in %v", instance.Id, time.Since(processingStart))
 		case "document":
 			uploadType = whatsmeow.MediaDocument
 		default:
 			return nil, errors.New("invalid media type")
 		}
 
-		// Detectar se é newsletter para usar upload sem criptografia
+		// Detect if it is a newsletter to use unencrypted upload
 		isNewsletter := strings.Contains(data.Number, "@newsletter")
 
-		// Validar se é documento em newsletter (não suportado)
+		// Validate if document is in a newsletter (not supported)
 		if isNewsletter && data.Type == "document" {
-			return nil, errors.New("documentos não são suportados em canais do WhatsApp. Use imagem, vídeo, áudio ou enquete")
+			return nil, errors.New("documents are not supported in WhatsApp channels. Use image, video, audio or poll")
 		}
 
 		s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Iniciando upload para WhatsApp (Newsletter: %v)...", instance.Id, isNewsletter)
@@ -1332,7 +1332,7 @@ func (s *sendService) sendMediaUrlWithRetry(data *MediaStruct, instance *instanc
 		if err != nil {
 			return nil, err
 		}
-		s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Upload concluído em %v. Tamanho: %d", instance.Id, time.Since(uploadStart), uploaded.FileLength)
+		s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Upload completed in %v. Size: %d", instance.Id, time.Since(uploadStart), uploaded.FileLength)
 
 		var media *waE2E.Message
 		var mediaType string
@@ -1758,16 +1758,16 @@ func (s *sendService) SendButton(data *ButtonStruct, instance *instance_model.In
 
 	if hasReply {
 		if replyCount > 3 {
-			return nil, errors.New("máximo de 3 botões do tipo 'reply' permitidos")
+			return nil, errors.New("maximum of 3 buttons of type 'reply' allowed")
 		}
 		if hasOtherTypes {
-			return nil, errors.New("botões do tipo 'reply' não podem ser misturados com outros tipos")
+			return nil, errors.New("buttons of type 'reply' cannot be mixed with other types")
 		}
 	}
 
 	if hasPix {
 		if len(data.Buttons) > 1 {
-			return nil, errors.New("botão do tipo 'pix' não pode ser combinado com outros botões")
+			return nil, errors.New("button of type 'pix' cannot be combined with other buttons")
 		}
 	}
 
@@ -2759,13 +2759,13 @@ func (s *sendService) SendMessage(instance *instance_model.Instance, msg *waE2E.
 	// Preparar extra parameters para o envio
 	sendExtra := whatsmeow.SendRequestExtra{ID: message}
 
-	// Para newsletters/canais, adicionar o MediaHandle se houver mídia
+	// For newsletters/channels, add MediaHandle if media is present
 	if recipient.Server == "newsletter" && data.MediaHandle != "" {
 		sendExtra.MediaHandle = data.MediaHandle
 		s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Newsletter detected, using MediaHandle: %s", instance.Id, data.MediaHandle)
 	}
 
-	// Injetar nodes biz/bot customizados (PIX, botões interativos, etc.) no stanza XMPP.
+	// Inject custom biz/bot nodes (PIX, interactive buttons, etc.) into the XMPP stanza.
 	if data.AdditionalNodes != nil {
 		sendExtra.AdditionalNodes = data.AdditionalNodes
 	}
@@ -2857,7 +2857,7 @@ func (s *sendService) SendMessage(instance *instance_model.Instance, msg *waE2E.
 		}
 
 		if err == nil {
-			// Acessando o Message do map já convertido
+			// Accessing the Message of the map already converted
 			messageMap := msgMap
 			if messageMap == nil {
 				messageMap = make(map[string]interface{})
@@ -3193,7 +3193,7 @@ func (s *sendService) SendStatusMediaUrl(data *StatusMediaStruct, instance *inst
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "Evolution-GO/1.0")
+	req.Header.Set("User-Agent", "converso-whatsapp-api-go/1.0")
 
 	httpClient := &http.Client{}
 	resp, err := httpClient.Do(req)

@@ -1,6 +1,6 @@
 # Guia de Instalação
 
-Métodos de instalação do Evolution GO para diferentes ambientes.
+Métodos de instalação do Converso Whatsapp Api GO para diferentes ambientes.
 
 ## Índice
 
@@ -49,17 +49,17 @@ Método mais simples e adequado para produção.
 **Opção A: Clonar repositório**
 
 ```bash
-git clone https://git.evoai.app/Evolution/evolution-go.git
-cd evolution-go
+git clone https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go.git
+cd converso-whatsapp-api-go
 ```
 
 **Opção B: Download direto**
 
 ```bash
-mkdir evolution-go-deploy && cd evolution-go-deploy
+mkdir converso-whatsapp-api-go-deploy && cd converso-whatsapp-api-go-deploy
 
-curl -o docker-compose.yml https://raw.githubusercontent.com/EvolutionAPI/evolution-go/main/docker/examples/docker-compose.yml
-curl -o init-db.sql https://raw.githubusercontent.com/EvolutionAPI/evolution-go/main/docker/examples/init-db.sql
+curl -o docker-compose.yml https://raw.githubusercontent.com/FarooqiEarning/converso-whatsapp-api-go/main/docker/examples/docker-compose.yml
+curl -o init-db.sql https://raw.githubusercontent.com/FarooqiEarning/converso-whatsapp-api-go/main/docker/examples/init-db.sql
 ```
 
 ### 2. Configurar API Key
@@ -103,8 +103,8 @@ Aguarde ~30 segundos para inicialização completa.
 ### 4. Verificar Logs
 
 ```bash
-# Evolution GO
-docker-compose logs -f evolution-go
+# Converso Whatsapp Api GO
+docker-compose logs -f converso-whatsapp-api-go
 
 # PostgreSQL
 docker-compose logs -f postgres
@@ -120,7 +120,7 @@ docker-compose logs -f postgres
 
 ## Instalação Local
 
-Para ambientes de desenvolvimento.
+Para ambientes de development.
 
 ### 1. Instalar PostgreSQL
 
@@ -163,8 +163,8 @@ go version
 ### 4. Clonar Repositório
 
 ```bash
-git clone https://git.evoai.app/Evolution/evolution-go.git
-cd evolution-go
+git clone https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go.git
+cd converso-whatsapp-api-go
 ```
 
 ### 5. Instalar Dependências
@@ -204,20 +204,20 @@ OS_NAME=Linux
 
 ### 7. Executar
 
-**Modo desenvolvimento:**
+**Modo development:**
 ```bash
 make dev
 ```
 
 Ou:
 ```bash
-go run cmd/evolution-go/main.go -dev
+go run cmd/converso-whatsapp-api-go/main.go -dev
 ```
 
 **Build produção:**
 ```bash
 make build-local
-./build/evolution-go
+./build/converso-whatsapp-api-go
 ```
 
 ---
@@ -235,8 +235,8 @@ docker swarm init
 ### 2. Criar Recursos
 
 ```bash
-docker volume create evolution_go_data
-docker volume create evolution_go_logs
+docker volume create converso-whatsapp-api_go_data
+docker volume create converso-whatsapp-api_go_logs
 docker network create --driver overlay network_public
 ```
 
@@ -256,14 +256,14 @@ Configure:
 ### 4. Deploy
 
 ```bash
-docker stack deploy -c docker-compose.swarm.yml evolution
+docker stack deploy -c docker-compose.swarm.yml converso-whatsapp-api
 ```
 
 ### 5. Verificar
 
 ```bash
 docker service ls
-docker service logs evolution_evolution_go -f
+docker service logs converso-whatsapp-api_converso-whatsapp-api_go -f
 ```
 
 ---
@@ -273,7 +273,7 @@ docker service logs evolution_evolution_go -f
 Incluindo RabbitMQ, MinIO e NATS.
 
 ```bash
-curl -o docker-compose-full.yml https://raw.githubusercontent.com/EvolutionAPI/evolution-go/main/docker/examples/docker-compose.full.yml
+curl -o docker-compose-full.yml https://raw.githubusercontent.com/FarooqiEarning/converso-whatsapp-api-go/main/docker/examples/docker-compose.full.yml
 
 nano docker-compose-full.yml  # Configurar API Key
 
@@ -284,7 +284,7 @@ docker-compose -f docker-compose-full.yml up -d
 
 | Serviço | Porta | Função |
 |---------|-------|--------|
-| Evolution GO | 4000 | API principal |
+| Converso Whatsapp Api GO | 4000 | API principal |
 | PostgreSQL | 5432 | Banco de dados |
 | RabbitMQ | 5672, 15672 | Filas de mensagens |
 | MinIO | 9000, 9001 | Storage de objetos |
@@ -292,7 +292,7 @@ docker-compose -f docker-compose-full.yml up -d
 
 **Acessos:**
 
-- Evolution GO: http://localhost:4000
+- Converso Whatsapp Api GO: http://localhost:4000
 - Swagger: http://localhost:4000/swagger/index.html
 - RabbitMQ: http://localhost:15672 (admin/admin)
 - MinIO: http://localhost:9001 (minioadmin/minioadmin)
@@ -301,7 +301,7 @@ docker-compose -f docker-compose-full.yml up -d
 
 1. Acesse http://localhost:9001
 2. Login: minioadmin / minioadmin
-3. Create bucket: `evolution-media`
+3. Create bucket: `converso-whatsapp-api-media`
 4. Configurar política de acesso
 
 ---
@@ -343,12 +343,12 @@ curl -X POST http://localhost:4000/instance/create \
 
 **Docker:**
 ```bash
-docker-compose logs -f evolution-go
+docker-compose logs -f converso-whatsapp-api-go
 ```
 
 **Local:**
 ```bash
-tail -f logs/evolution-go.log
+tail -f logs/converso-whatsapp-api-go.log
 ```
 
 ---
@@ -383,7 +383,7 @@ Acesso via: http://localhost:4001
 
 **Ver logs:**
 ```bash
-docker-compose logs evolution-go
+docker-compose logs converso-whatsapp-api-go
 ```
 
 **Causas comuns:**
@@ -409,11 +409,11 @@ volumes:
 
 1. Acessar console: http://localhost:9001
 2. Login: minioadmin / minioadmin
-3. Criar bucket: `evolution-media`
+3. Criar bucket: `converso-whatsapp-api-media`
 
 Ou via CLI:
 ```bash
-docker-compose exec minio mc mb /data/evolution-media
+docker-compose exec minio mc mb /data/converso-whatsapp-api-media
 ```
 
 ---
@@ -453,16 +453,16 @@ docker-compose up -d
 docker service ls
 
 # Logs
-docker service logs evolution_evolution_go -f
+docker service logs converso-whatsapp-api_converso-whatsapp-api_go -f
 
 # Escalar
-docker service scale evolution_evolution_go=3
+docker service scale converso-whatsapp-api_converso-whatsapp-api_go=3
 
 # Atualizar
-docker service update --image evoapicloud/evolution-go:latest evolution_evolution_go
+docker service update --image evoapicloud/converso-whatsapp-api-go:latest converso-whatsapp-api_converso-whatsapp-api_go
 
 # Remover
-docker stack rm evolution
+docker stack rm converso-whatsapp-api
 ```
 
 ---
@@ -471,8 +471,8 @@ docker stack rm evolution
 
 - **[Configuração](./configuration.md)** - Variáveis de ambiente
 - **[Início Rápido](./quickstart.md)** - Primeira instância
-- **[API Overview](../guias-api/api-overview.md)** - Estrutura da API
-- **[Docker Deployment](../deploy-producao/docker-deployment.md)** - Deploy avançado
+- **[API Overview](../api-guides/api-overview.md)** - Estrutura da API
+- **[Docker Deployment](../production-deploy/docker-deployment.md)** - Deploy avançado
 
 ---
 
@@ -488,4 +488,4 @@ Disponíveis em `docker/examples/`:
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Documentação Converso Whatsapp Api GO v1.0**

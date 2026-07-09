@@ -91,7 +91,7 @@ func (p *webhookProducer) sendWebhook(url string, body []byte, userID string) (e
 	return nil, responseBody, resp.StatusCode
 }
 
-// CreateGlobalQueues não faz nada para webhook producer
+// CreateGlobalQueues does nothing for webhook producer
 func (p *webhookProducer) CreateGlobalQueues() error {
 	return nil
 }

@@ -141,7 +141,7 @@ docker-compose ps postgres
 docker-compose logs postgres
 
 # Testar conectividade
-docker-compose exec evolution-go nc -zv postgres 5432
+docker-compose exec converso-whatsapp-api-go nc -zv postgres 5432
 ```
 
 **Resolução**:
@@ -198,7 +198,7 @@ docker-compose exec evolution-go nc -zv postgres 5432
 **Diagnóstico**:
 ```bash
 # Verificar logs detalhados
-docker-compose logs -f evolution-go
+docker-compose logs -f converso-whatsapp-api-go
 
 # Verificar status da instância
 curl -H "apikey: SUA-CHAVE" \
@@ -219,13 +219,13 @@ WADEBUG=DEBUG
 
 ```bash
 # Docker Compose
-docker-compose logs -f evolution-go
+docker-compose logs -f converso-whatsapp-api-go
 
 # Docker (container específico)
-docker logs -f evolution-go --tail=100
+docker logs -f converso-whatsapp-api-go --tail=100
 
 # Arquivo (se LOGTYPE=file)
-tail -f logs/evolution-go.log
+tail -f logs/converso-whatsapp-api-go.log
 ```
 
 ### Logs Estruturados
@@ -265,10 +265,10 @@ Logs incluem:
 
 ## Recursos Adicionais
 
-- **[Debugging](../desenvolvimento/debugging.md)** - Guia completo de debugging
+- **[Debugging](../development/debugging.md)** - Guia completo de debugging
 - **[FAQ](./faq.md)** - Problemas comuns e soluções
-- **[Logs](../fundamentos/configuration.md#logs-e-debug)** - Configuração de logs
+- **[Logs](../fundamentals/configuration.md#logs-e-debug)** - Configuração de logs
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Documentação Converso Whatsapp Api GO v1.0**

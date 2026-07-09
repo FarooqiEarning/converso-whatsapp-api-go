@@ -241,10 +241,10 @@ func (i instances) Connect(data *ConnectStruct, instance *instance_model.Instanc
 		return nil, "", "", err
 	}
 
-	// Verifica se a instância já está rodando
+	// Check if instance is already running
 	isInstanceRunning := i.clientPointer[instance.Id] != nil
 
-	// Sincroniza as configurações na instância em execução (se já estiver conectada)
+	// Synchronize settings in the running instance (if already connected)
 	err = i.whatsmeowService.UpdateInstanceSettings(instance.Id)
 	if err != nil {
 		i.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Instance not in runtime yet, will be updated when connected", instance.Id)
@@ -254,7 +254,7 @@ func (i instances) Connect(data *ConnectStruct, instance *instance_model.Instanc
 		isInstanceRunning = true
 	}
 
-	// Se a instância não estiver rodando, inicia uma nova
+	// If instance is not running, start a new one
 	if !isInstanceRunning {
 		i.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Starting new client instance", instance.Id)
 
@@ -415,7 +415,7 @@ func (i instances) GetQr(instance *instance_model.Instance) (*QrcodeStruct, erro
 	logger := i.loggerWrapper.GetLogger(instance.Id)
 	client := i.clientPointer[instance.Id]
 
-	// Se não há cliente ou o cliente está logado, precisamos iniciar um novo cliente
+	// If there is no client or client is logged in, we need to start a new client
 	if client == nil || client.IsLoggedIn() {
 		if client != nil && client.IsLoggedIn() {
 			logger.LogInfo("[%s] Client is logged in, starting new instance for QR code", instance.Id)
@@ -423,7 +423,7 @@ func (i instances) GetQr(instance *instance_model.Instance) (*QrcodeStruct, erro
 			logger.LogInfo("[%s] No client found, starting new instance for QR code", instance.Id)
 		}
 
-		// Iniciar nova instância para gerar QR code
+		// Start new instance to generate QR code
 		err := i.whatsmeowService.StartInstance(instance.Id)
 		if err != nil {
 			logger.LogError("[%s] Failed to start instance: %v", instance.Id, err)
@@ -434,17 +434,17 @@ func (i instances) GetQr(instance *instance_model.Instance) (*QrcodeStruct, erro
 		logger.LogInfo("[%s] Waiting for QR code generation...", instance.Id)
 		time.Sleep(3 * time.Second)
 
-		// Verificar novamente se há cliente
+		// Check again if client exists
 		client = i.clientPointer[instance.Id]
 		if client != nil && client.IsLoggedIn() {
 			return nil, fmt.Errorf("session already logged in")
 		}
 	} else if !client.IsConnected() {
-		// Se o cliente existe mas não está conectado, pode estar aguardando QR code
+		// If client exists but is not connected, it might be awaiting QR code
 		logger.LogInfo("[%s] Client exists but not connected, checking for existing QR code", instance.Id)
 	}
 
-	// Buscar instância atualizada do banco para pegar o QR code mais recente
+	// Fetch updated instance from database to get the latest QR code
 	instance, err := i.instanceRepository.GetInstanceByID(instance.Id)
 	if err != nil {
 		return nil, err
@@ -467,7 +467,7 @@ func (i instances) GetQr(instance *instance_model.Instance) (*QrcodeStruct, erro
 
 	code := instance.Qrcode
 	if code == "" {
-		// Se não há QR code ainda, aguardar um pouco mais e tentar novamente
+		// If there is no QR code yet, wait a bit longer and try again
 		logger.LogInfo("[%s] No QR code available yet, waiting a bit more...", instance.Id)
 		time.Sleep(2 * time.Second)
 
@@ -594,7 +594,7 @@ func (i instances) Delete(id string) error {
 		i.clientPointer[instance.Id].Disconnect()
 	}
 
-	// Limpar todos os recursos da instância antes de deletar
+	// Clean all instance resources before deleting
 	delete(i.clientPointer, instance.Id)
 	if i.killChannel[instance.Id] != nil {
 		close(i.killChannel[instance.Id])
@@ -775,31 +775,31 @@ func (i instances) GetLogs(instanceId string, startDate, endDate time.Time, leve
 	// Inicializa o slice vazio para garantir que nunca retorne null
 	logs := make([]logger_wrapper.LogEntry, 0)
 
-	// Define valores padrão
+	// Define default values
 	if limit <= 0 {
-		limit = 100 // Limite padrão de 100 registros
+		limit = 100 // Default limit of 100 records
 	}
 
-	// Se não foi fornecida data inicial, usa 7 dias atrás
+	// If initial date was not provided, use 7 days ago
 	if startDate.IsZero() {
 		startDate = time.Now().AddDate(0, 0, -7)
 	}
 
-	// Se não foi fornecida data final, usa data atual
+	// If final date was not provided, use current date
 	if endDate.IsZero() {
 		endDate = time.Now()
 	}
 
-	// Ajusta as datas para início e fim do dia
+	// Adjust dates to start and end of the day
 	startDate = time.Date(startDate.Year(), startDate.Month(), startDate.Day(), 0, 0, 0, 0, time.UTC)
 	endDate = time.Date(endDate.Year(), endDate.Month(), endDate.Day(), 23, 59, 59, 999999999, time.UTC)
 
-	// Garante que a data inicial não seja posterior à data final
+	// Ensures that initial date is not later than final date
 	if startDate.After(endDate) {
-		return logs, fmt.Errorf("data inicial não pode ser posterior à data final")
+		return logs, fmt.Errorf("initial date cannot be later than final date")
 	}
 
-	// Níveis de log válidos
+	// Valid log levels
 	validLevels := map[string]bool{
 		"INFO":  true,
 		"ERROR": true,
@@ -809,25 +809,25 @@ func (i instances) GetLogs(instanceId string, startDate, endDate time.Time, leve
 
 	var levelArray []string
 	if level == "" {
-		// Se nenhum nível foi especificado, usa todos
+		// If no level was specified, use all
 		levelArray = []string{"INFO", "ERROR", "WARN", "DEBUG"}
 	} else {
-		// Divide e normaliza os níveis fornecidos
+		// Splits and normalizes the provided levels
 		for _, l := range strings.Split(level, ",") {
 			l = strings.TrimSpace(strings.ToUpper(l))
 			if !validLevels[l] {
-				return logs, fmt.Errorf("nível de log inválido: %s", l)
+				return logs, fmt.Errorf("invalid log level: %s", l)
 			}
 			levelArray = append(levelArray, l)
 		}
 	}
 
-	// Lê os logs do arquivo
+	// Reads logs from file
 	logPath := filepath.Join(i.config.LogDirectory, instanceId, "instance.log")
 	file, err := os.Open(logPath)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return logs, nil // Retorna array vazio se arquivo não existir
+			return logs, nil // Returns empty array if file does not exist
 		}
 		return logs, fmt.Errorf("erro ao abrir arquivo de log: %v", err)
 	}
@@ -843,10 +843,10 @@ func (i instances) GetLogs(instanceId string, startDate, endDate time.Time, leve
 	for scanner.Scan() {
 		var entry logger_wrapper.LogEntry
 		if err := json.Unmarshal(scanner.Bytes(), &entry); err != nil {
-			continue // Ignora linhas inválidas
+			continue // Ignore invalid lines
 		}
 
-		// Ajusta o timestamp da entrada para UTC para comparação correta
+		// Adjusts entry timestamp to UTC for correct comparison
 		entry.Timestamp = entry.Timestamp.UTC()
 
 		// Aplica os filtros
@@ -899,11 +899,11 @@ func (i instances) UpdateAdvancedSettings(instanceId string, settings *instance_
 		return err
 	}
 
-	// Sincroniza as configurações na instância em execução
+	// Synchronizes settings in the running instance
 	err = i.whatsmeowService.UpdateInstanceAdvancedSettings(instanceId)
 	if err != nil {
 		i.loggerWrapper.GetLogger(instanceId).LogWarn("[%s] Error syncing advanced settings to runtime: %v", instanceId, err)
-		// Não falha a operação, apenas loga o warning
+		// Does not fail the operation, only logs warning
 	}
 
 	i.loggerWrapper.GetLogger(instanceId).LogInfo("[%s] Advanced settings updated successfully", instanceId)

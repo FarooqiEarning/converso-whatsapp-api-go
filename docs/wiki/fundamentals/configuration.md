@@ -1,6 +1,6 @@
 # Configuração
 
-Referência completa de variáveis de ambiente do Evolution GO.
+Referência completa de variáveis de ambiente do Converso Whatsapp Api GO.
 
 Para exemplos práticos, consulte: `docker/examples/.env.example`
 
@@ -70,7 +70,7 @@ Identificador do cliente/instalação.
 - **Tipo**: String
 
 ```env
-CLIENT_NAME=evolution-production
+CLIENT_NAME=converso-whatsapp-api-production
 ```
 
 ### OS_NAME
@@ -130,7 +130,7 @@ WADEBUG=INFO
 
 - `ERROR` - Apenas erros críticos
 - `INFO` - Informações importantes
-- `DEBUG` - Detalhamento completo (uso em desenvolvimento)
+- `DEBUG` - Detalhamento completo (uso em development)
 
 ### LOGTYPE
 
@@ -406,7 +406,7 @@ MINIO_SECRET_KEY=minioadmin
 Nome do bucket para armazenamento de mídia.
 
 ```env
-MINIO_BUCKET=evolution-media
+MINIO_BUCKET=converso-whatsapp-api-media
 ```
 
 **Nota**: O bucket deve existir antes de habilitar a integração.
@@ -527,7 +527,7 @@ DATABASE_SAVE_MESSAGES=false
 
 # Servidor
 SERVER_PORT=4000
-CLIENT_NAME=evolution
+CLIENT_NAME=converso-whatsapp-api
 OS_NAME=Linux
 
 # Banco de Dados
@@ -555,4 +555,4 @@ EVENT_IGNORE_STATUS=true
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Documentação Converso Whatsapp Api GO v1.0**

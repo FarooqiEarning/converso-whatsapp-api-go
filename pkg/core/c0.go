@@ -440,7 +440,7 @@ func (rc *RuntimeContext) InstanceID() string {
 
 func InitializeRuntime(_b56, _64, _pl87 string) *RuntimeContext {
 	if _b56 == "" {
-		_b56 = "evolution-go"
+		_b56 = "converso-whatsapp-api-go"
 	}
 	if _64 == "" {
 		_64 = "unknown"
@@ -488,7 +488,7 @@ func InitializeRuntime(_b56, _64, _pl87 string) *RuntimeContext {
 		}
 	} else {
 		if _rh(rc, _64) {
-			fmt.Println("  ✓ License activated automatically via EVOLUTION_OPERATOR_EMAIL")
+			fmt.Println("  ✓ License activated automatically via ConversoWhatsappApi_OPERATOR_EMAIL")
 		} else {
 			_g2()
 			rc._txz.Store(false)
@@ -501,7 +501,7 @@ func InitializeRuntime(_b56, _64, _pl87 string) *RuntimeContext {
 }
 
 func _rh(rc *RuntimeContext, _64 string) bool {
-	email := strings.TrimSpace(os.Getenv("EVOLUTION_OPERATOR_EMAIL"))
+	email := strings.TrimSpace(os.Getenv("ConversoWhatsappApi_OPERATOR_EMAIL"))
 	if email == "" {
 		return false
 	}

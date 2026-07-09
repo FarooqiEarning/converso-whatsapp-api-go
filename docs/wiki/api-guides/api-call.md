@@ -213,11 +213,11 @@ Certifique-se de que seu servidor:
 
 ## Próximos Passos
 
-- [Sistema de Eventos](../recursos-avancados/events-system.md) - Configurar webhooks
+- [Sistema de Eventos](../advanced-features/events-system.md) - Configurar webhooks
 - [API de Mensagens](./api-messages.md) - Enviar mensagem após rejeitar
 - [API de Usuários](./api-user.md) - Gerenciar contatos
 - [Visão Geral da API](./api-overview.md)
 
 ---
 
-**Documentação gerada para Evolution GO v1.0**
+**Documentação gerada para Converso Whatsapp Api GO v1.0**

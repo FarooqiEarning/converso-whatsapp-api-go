@@ -1,8 +1,8 @@
 # Variáveis de Ambiente
 
-Referência rápida de variáveis de ambiente do Evolution GO.
+Referência rápida de variáveis de ambiente do Converso Whatsapp Api GO.
 
-Para documentação detalhada, consulte: [Configuração](../fundamentos/configuration.md)
+Para documentação detalhada, consulte: [Configuração](../fundamentals/configuration.md)
 
 ---
 
@@ -20,7 +20,7 @@ Para documentação detalhada, consulte: [Configuração](../fundamentos/configu
 | Variável | Padrão | Descrição |
 |----------|--------|-----------|
 | `SERVER_PORT` | `4000` | Porta HTTP |
-| `CLIENT_NAME` | `evolution` | Nome identificador |
+| `CLIENT_NAME` | `converso-whatsapp-api` | Nome identificador |
 | `OS_NAME` | `Linux` | Sistema operacional |
 
 ---
@@ -42,15 +42,7 @@ POSTGRES_USERS_DB=postgresql://user:pass@host:5432/evogo_users?sslmode=disable
 
 ## Logs
 
-| Variável | Padrão | Valores | Descrição |
-|----------|--------|---------|-----------|
-| `WADEBUG` | `INFO` | `DEBUG`, `INFO`, `WARN`, `ERROR` | Nível de log |
-| `LOGTYPE` | `console` | `console`, `file` | Destino de saída |
-| `LOG_DIRECTORY` | `/app/logs` | - | Diretório de arquivos de log |
-| `LOG_MAX_SIZE` | `100` | - | Tamanho máximo por arquivo (MB) |
-| `LOG_MAX_BACKUPS` | `5` | - | Arquivos de backup a manter |
-| `LOG_MAX_AGE` | `30` | - | Retenção em dias |
-| `LOG_COMPRESS` | `true` | `true`/`false` | Compressão de logs antigos |
+QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS
 
 ---
 
@@ -128,7 +120,7 @@ MINIO_ENABLED=true
 MINIO_ENDPOINT=localhost:9000
 MINIO_ACCESS_KEY=minioadmin
 MINIO_SECRET_KEY=minioadmin
-MINIO_BUCKET=evolution-media
+MINIO_BUCKET=converso-whatsapp-api-media
 MINIO_USE_SSL=false
 MINIO_REGION=us-east-1
 ```
@@ -184,7 +176,7 @@ DATABASE_SAVE_MESSAGES=false
 
 # Servidor
 SERVER_PORT=4000
-CLIENT_NAME=evolution
+CLIENT_NAME=converso-whatsapp-api
 OS_NAME=Linux
 
 # Banco de Dados
@@ -214,7 +206,7 @@ MINIO_ENABLED=true
 MINIO_ENDPOINT=minio:9000
 MINIO_ACCESS_KEY=minioadmin
 MINIO_SECRET_KEY=minioadmin
-MINIO_BUCKET=evolution-media
+MINIO_BUCKET=converso-whatsapp-api-media
 MINIO_USE_SSL=false
 ```
 
@@ -222,9 +214,9 @@ MINIO_USE_SSL=false
 
 ## Recursos
 
-- **[Configuração Detalhada](../fundamentos/configuration.md)** - Documentação completa de cada variável
-- **[.env.example](https://git.evoai.app/Evolution/evolution-go/blob/main/docker/examples/.env.example)** - Arquivo de exemplo com todas as variáveis
+- **[Configuração Detalhada](../fundamentals/configuration.md)** - Documentação completa de cada variável
+- **[.env.example](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/blob/main/docker/examples/.env.example)** - Arquivo de exemplo com todas as variáveis
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Documentação Converso Whatsapp Api GO v1.0**

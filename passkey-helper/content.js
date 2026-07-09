@@ -1,22 +1,22 @@
 /*
- * Evolution Passkey Helper
+ * Converso Whatsapp Api Passkey Helper
  * ------------------------
- * Executa a cerimonia WebAuthn (passkey) do WhatsApp Web no dominio correto
- * (web.whatsapp.com) para concluir um pareamento iniciado pelo Evolution GO.
+ * Executes the WebAuthn (passkey) ceremony for WhatsApp Web on the correct domain
+ * (web.whatsapp.com) to complete a pairing initiated by Converso Whatsapp Api GO.
  *
- * Fluxo:
- * 1. O manager/CRM abre https://web.whatsapp.com/#wapk=<payload>, onde payload
- *    e um base64url de JSON { t: <token_da_instancia>, b: <url_base_da_api> }.
- * 2. Este content script le o payload, faz polling do status da cerimonia na
- *    API, e quando o desafio (publicKey) esta disponivel executa
- *    navigator.credentials.get() (permitido pois roda no origin whatsapp.com).
- * 3. A assertion e enviada de volta para a API; quando o pareamento exige a
- *    confirmacao manual do codigo, um botao de confirmar e exibido.
+ * Flow:
+ * 1. The manager/CRM opens https://web.whatsapp.com/#wapk=<payload>, where payload
+ *    is a base64url of JSON { t: <instance_token>, b: <api_base_url> }.
+ * 2. This content script reads the payload, polls the ceremony status from the
+ *    API, and when the challenge (publicKey) is available, executes
+ *    navigator.credentials.get() (allowed because it runs on the origin whatsapp.com).
+ * 3. The assertion is sent back to the API; when pairing requires
+ *    manual confirmation of the code, a confirm button is shown.
  *
- * Nenhuma host_permission e necessaria: as chamadas partem do origin
- * web.whatsapp.com e o backend libera CORS para essa origem.
+ * No host_permission is needed: calls originate from the origin
+ * web.whatsapp.com and the backend enables CORS for this origin.
  *
- * A extensao e whitelabel: nada e hardcoded, tudo vem no payload da URL.
+ * The extension is white-label: nothing is hardcoded, everything comes from the URL payload.
  */
 (function () {
   "use strict";
@@ -53,7 +53,7 @@
       var json = atob(m[1].replace(/-/g, "+").replace(/_/g, "/"));
       var obj = JSON.parse(json);
       if (obj && obj.t && obj.b) return { t: obj.t, b: obj.b };
-    } catch (e) {}
+    } catch (e) { }
     return null;
   }
 
@@ -62,27 +62,27 @@
     if (fromHash) {
       try {
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(fromHash));
-      } catch (e) {}
+      } catch (e) { }
       try {
         history.replaceState(null, "", location.pathname + location.search);
-      } catch (e) {}
+      } catch (e) { }
       return fromHash;
     }
     try {
       var raw = sessionStorage.getItem(STORAGE_KEY);
       if (raw) return JSON.parse(raw);
-    } catch (e) {}
+    } catch (e) { }
     return null;
   }
 
   function clearCeremony() {
     try {
       sessionStorage.removeItem(STORAGE_KEY);
-    } catch (e) {}
+    } catch (e) { }
   }
 
   // ---------------------------------------------------------------------------
-  // API calls (Evolution GO passkey ceremony endpoints)
+  // API calls (Converso Whatsapp Api GO passkey ceremony endpoints)
   // ---------------------------------------------------------------------------
   function apiBase(cer) {
     return String(cer.b || "").replace(/\/+$/, "");
@@ -97,7 +97,7 @@
       return null;
     });
     if (!res.ok) {
-      throw new Error((json && json.error) || "Falha ao consultar o status (HTTP " + res.status + ").");
+      throw new Error((json && json.error) || "Failed to check status (HTTP " + res.status + ").");
     }
     return (json && json.data) || json || {};
   }
@@ -112,7 +112,7 @@
       return null;
     });
     if (!res.ok) {
-      throw new Error((json && json.error) || "Falha ao enviar a chave de acesso.");
+      throw new Error((json && json.error) || "Failed to send passkey.");
     }
   }
 
@@ -125,7 +125,7 @@
       return null;
     });
     if (!res.ok) {
-      throw new Error((json && json.error) || "Falha ao confirmar o codigo.");
+      throw new Error((json && json.error) || "Failed to confirm code.");
     }
   }
 
@@ -172,7 +172,7 @@
   var prefersDark = false;
   try {
     prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  } catch (e) {}
+  } catch (e) { }
 
   var THEME = prefersDark
     ? { bg: "#111b21", fg: "#e9edef", sub: "#8696a0", border: "#25d366", card: "#202c33" }
@@ -229,7 +229,7 @@
       "position:absolute;top:10px;right:14px;cursor:pointer;color:" + THEME.sub + ";font-size:20px;line-height:1;",
       "\u00d7"
     );
-    closeBtn.title = "Fechar";
+    closeBtn.title = "Close";
     closeBtn.addEventListener("click", function () {
       panel.remove();
       ui = null;
@@ -238,20 +238,20 @@
 
     var title = el("div", "font-size:15px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px;");
     title.appendChild(el("span", "font-size:16px;", "\uD83D\uDD11"));
-    title.appendChild(el("span", null, "Chave de acesso (passkey)"));
+    title.appendChild(el("span", null, "Passkey"));
 
     var desc = el("div", "font-size:13px;line-height:1.5;color:" + THEME.sub + ";", "");
 
     var codeBox = el(
       "div",
       "display:none;margin-top:12px;padding:10px;border-radius:9px;background:" +
-        THEME.card +
-        ";text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;font-weight:800;letter-spacing:3px;"
+      THEME.card +
+      ";text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;font-weight:800;letter-spacing:3px;"
     );
 
     var status = el("div", "font-size:12px;margin-top:10px;color:" + THEME.sub + ";min-height:16px;");
 
-    var btn = el("button", BTN_STYLE, "Autenticar com chave de acesso");
+    var btn = el("button", BTN_STYLE, "Authenticate with passkey");
     btn.style.display = "none";
 
     panel.appendChild(closeBtn);
@@ -311,8 +311,8 @@
   // State machine driven by polling
   // ---------------------------------------------------------------------------
   var pollTimer = null;
-  var started = false; // ja passamos por algum estagio ativo
-  var busy = false; // executando credentials.get / POST
+  var started = false; // true once we go through any active stage
+  var busy = false; // executing credentials.get / POST
 
   function stopPolling() {
     if (pollTimer) {
@@ -332,17 +332,17 @@
     busy = true;
     disableButton();
     showCode("");
-    setStatus("Aguardando a sua chave de acesso...");
+    setStatus("Awaiting your passkey...");
     try {
       var cred = await navigator.credentials.get({ publicKey: buildPublicKeyOptions(pk) });
-      if (!cred) throw new Error("Autenticacao cancelada.");
-      setStatus("Enviando assinatura...");
+      if (!cred) throw new Error("Authentication cancelled.");
+      setStatus("Sending signature...");
       await sendResponse(cer, toWebAuthnResponse(cred));
       hideButton();
-      setStatus("Assinatura enviada. Concluindo pareamento...");
+      setStatus("Signature sent. Completing pairing...");
     } catch (e) {
       setStatus((e && e.message) || String(e), "error");
-      showButton("Tentar novamente", function () {
+      showButton("Try again", function () {
         authenticate(cer, pk);
       });
     } finally {
@@ -354,14 +354,14 @@
   async function confirmCode(cer) {
     busy = true;
     disableButton();
-    setStatus("Confirmando...");
+    setStatus("Confirming...");
     try {
       await sendConfirm(cer);
       hideButton();
-      setStatus("Confirmado. Concluindo pareamento...");
+      setStatus("Confirmed. Completing pairing...");
     } catch (e) {
       setStatus((e && e.message) || String(e), "error");
-      showButton("Tentar novamente", function () {
+      showButton("Try again", function () {
         confirmCode(cer);
       });
     } finally {
@@ -390,10 +390,10 @@
     switch (stage) {
       case "challenge":
         started = true;
-        setDesc("Clique para concluir o pareamento com a sua chave de acesso do WhatsApp.");
+        setDesc("Click to complete pairing with your WhatsApp passkey.");
         showCode("");
         if (!busy) {
-          showButton("Autenticar com chave de acesso", function () {
+          showButton("Authenticate with passkey", function () {
             authenticate(cer, st.publicKey);
           });
         }
@@ -404,21 +404,21 @@
         started = true;
         hideButton();
         showCode("");
-        setDesc("Assinatura enviada ao WhatsApp.");
-        setStatus("Aguardando codigo de confirmacao...");
+        setDesc("Signature sent to WhatsApp.");
+        setStatus("Awaiting confirmation code...");
         schedulePoll(cer);
         break;
 
       case "confirmation":
         started = true;
-        setDesc("Verifique se o codigo abaixo e o mesmo exibido no seu celular.");
+        setDesc("Verify if the code below is the same as the one shown on your phone.");
         showCode(st.code);
         if (st.skipHandoffUX) {
           hideButton();
-          setStatus("Confirmando automaticamente...");
+          setStatus("Confirming automatically...");
         } else {
           setStatus("");
-          showButton("Confirmar codigo", function () {
+          showButton("Confirm code", function () {
             confirmCode(cer);
           });
         }
@@ -429,33 +429,33 @@
         started = true;
         hideButton();
         showCode("");
-        setDesc("Chave de acesso confirmada.");
-        setStatus("Concluindo pareamento...");
+        setDesc("Passkey confirmed.");
+        setStatus("Completing pairing...");
         schedulePoll(cer);
         break;
 
       case "error":
         started = true;
         showCode("");
-        setDesc("Ocorreu um erro no pareamento por chave de acesso.");
-        setStatus(st.error || "Erro desconhecido.", "error");
-        // Permite reiniciar caso o backend reemita o desafio
+        setDesc("An error occurred during passkey pairing.");
+        setStatus(st.error || "Unknown error.", "error");
+        // Allows restarting if backend re-emits challenge
         schedulePoll(cer);
         break;
 
       case "":
       default:
         if (started) {
-          // Estado limpo apos ter iniciado = pareamento concluido (PairSuccess)
+          // Clean state after starting = pairing completed (PairSuccess)
           hideButton();
           showCode("");
-          setDesc("Pareamento concluido com sucesso!");
-          setStatus("Pode voltar ao Evolution. Esta aba ja pode ser fechada.", "success");
+          setDesc("Pairing successfully completed!");
+          setStatus("You can go back to Converso Whatsapp Api. This tab can now be closed.", "success");
           clearCeremony();
           stopPolling();
         } else {
-          setDesc("Aguardando o desafio de chave de acesso do WhatsApp...");
-          setStatus("Escaneie o QR no Evolution para iniciar.");
+          setDesc("Awaiting WhatsApp passkey challenge...");
+          setStatus("Scan the QR code on Converso Whatsapp Api to start.");
           schedulePoll(cer);
         }
         break;
@@ -469,7 +469,7 @@
     var cer = getCeremony();
     if (!cer) return;
     ensurePanel();
-    setDesc("Preparando cerimonia de chave de acesso...");
+    setDesc("Preparing passkey ceremony...");
     poll(cer);
   }
 

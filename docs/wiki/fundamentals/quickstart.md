@@ -1,10 +1,10 @@
 # Início Rápido
 
-Tutorial prático para configurar sua primeira instância WhatsApp e enviar mensagens via Evolution GO.
+Tutorial prático para configurar sua primeira instância WhatsApp e enviar mensagens via Converso Whatsapp Api GO.
 
 ## Pré-requisitos
 
-- Evolution GO instalado e em execução
+- Converso Whatsapp Api GO instalado e em execução
 - Chave de API configurada (GLOBAL_API_KEY)
 - Smartphone com WhatsApp ativo
 
@@ -143,7 +143,7 @@ curl -X POST http://localhost:4000/send/text \
   -H "apikey: token-secreto-da-instancia" \
   -d '{
     "number": "5511999999999",
-    "text": "Mensagem de teste via Evolution GO"
+    "text": "Mensagem de teste via Converso Whatsapp Api GO"
   }'
 ```
 
@@ -295,7 +295,7 @@ Status deve ser `open`.
 
 3. **Logs do servidor:**
 ```bash
-docker-compose logs -f evolution-go
+docker-compose logs -f converso-whatsapp-api-go
 ```
 
 ### Erro de Autenticação
@@ -313,24 +313,24 @@ Confirme a chave configurada no `docker-compose.yml` ou `.env`.
 
 ### Documentação da API
 
-- **[API de Mensagens](../guias-api/api-messages.md)** - Todos os tipos de mensagens
-- **[API de Grupos](../guias-api/api-groups.md)** - Gerenciamento de grupos
-- **[API de Usuários](../guias-api/api-users.md)** - Perfis e contatos
-- **[Referência Completa](../guias-api/api-overview.md)** - Todos os endpoints
+- **[API de Mensagens](../api-guides/api-messages.md)** - Todos os tipos de mensagens
+- **[API de Grupos](../api-guides/api-groups.md)** - Gerenciamento de grupos
+- **[API de Usuários](../api-guides/api-users.md)** - Perfis e contatos
+- **[Referência Completa](../api-guides/api-overview.md)** - Todos os endpoints
 
 ### Recursos Avançados
 
-- **[Sistema de Eventos](../recursos-avancados/events-system.md)** - Webhooks e filas
-- **[Webhooks](../recursos-avancados/webhooks.md)** - Receber notificações
-- **[RabbitMQ](../recursos-avancados/rabbitmq.md)** - Processamento assíncrono
-- **[MinIO/S3](../recursos-avancados/minio.md)** - Armazenamento de mídia
+- **[Sistema de Eventos](../advanced-features/events-system.md)** - Webhooks e filas
+- **[Webhooks](../advanced-features/webhooks.md)** - Receber notificações
+- **[RabbitMQ](../advanced-features/rabbitmq.md)** - Processamento assíncrono
+- **[MinIO/S3](../advanced-features/minio.md)** - Armazenamento de mídia
 
 ### Deploy e Segurança
 
 - **[Configuração](./configuration.md)** - Variáveis de ambiente
-- **[Docker Deployment](../deploy-producao/docker-deployment.md)** - Deploy em produção
-- **[Segurança](../deploy-producao/security.md)** - Boas práticas de segurança
+- **[Docker Deployment](../production-deploy/docker-deployment.md)** - Deploy em produção
+- **[Segurança](../production-deploy/security.md)** - Boas práticas de segurança
 
 ---
 
-**Documentação Evolution GO v1.0**
+**Documentação Converso Whatsapp Api GO v1.0**

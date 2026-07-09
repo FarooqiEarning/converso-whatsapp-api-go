@@ -1,6 +1,6 @@
 # Debugging e Troubleshooting
 
-Guia para resolver problemas comuns no Evolution GO.
+Guia para resolver problemas comuns no Converso Whatsapp Api GO.
 
 ## Índice
 
@@ -31,18 +31,18 @@ LOGTYPE=console  # ou 'file'
 make dev
 
 # Logs em arquivo
-tail -f logs/evolution-go.log
+tail -f logs/converso-whatsapp-api-go.log
 
 # Docker
-docker-compose logs -f evolution-go
+docker-compose logs -f converso-whatsapp-api-go
 
 # Filtrar logs de erro
-docker-compose logs evolution-go | grep ERROR
+docker-compose logs converso-whatsapp-api-go | grep ERROR
 ```
 
 ### Níveis de Log
 
-- **DEBUG**: Detalhes de execução (desenvolvimento)
+- **DEBUG**: Detalhes de execução (development)
 - **INFO**: Informações gerais (produção)
 - **WARN**: Avisos (produção)
 - **ERROR**: Erros (sempre)
@@ -136,7 +136,7 @@ curl -H "apikey: SUA-CHAVE" http://localhost:4000/server/ok
 
 ```bash
 # Verificar logs
-docker-compose logs -f evolution-go | grep QR
+docker-compose logs -f converso-whatsapp-api-go | grep QR
 
 # Deletar e recriar instância
 curl -X DELETE http://localhost:4000/instance/delete/NOME \
@@ -161,7 +161,7 @@ curl -X POST https://seu-webhook.com/endpoint \
   -d '{"test": true}'
 
 # Verificar logs
-docker-compose logs evolution-go | grep webhook
+docker-compose logs converso-whatsapp-api-go | grep webhook
 
 # Verificar configuração
 curl http://localhost:4000/instance/connectionState/NOME \
@@ -180,7 +180,7 @@ curl http://localhost:4000/instance/connectionState/NOME \
   -H "apikey: SUA-CHAVE"
 
 # Verificar logs
-docker-compose logs -f evolution-go
+docker-compose logs -f converso-whatsapp-api-go
 
 # Verificar formato do número
 # Correto: 5511999999999 (DDI + DDD + número)
@@ -194,7 +194,7 @@ docker-compose logs -f evolution-go
 ### VSCode
 
 1. Abrir `Run and Debug` (Ctrl+Shift+D)
-2. Selecionar "Launch Evolution GO"
+2. Selecionar "Launch Converso Whatsapp Api GO"
 3. Adicionar breakpoints (F9)
 4. Iniciar debug (F5)
 
@@ -205,11 +205,11 @@ docker-compose logs -f evolution-go
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug Evolution GO",
+      "name": "Debug Converso Whatsapp Api GO",
       "type": "go",
       "request": "launch",
       "mode": "debug",
-      "program": "${workspaceFolder}/cmd/evolution-go",
+      "program": "${workspaceFolder}/cmd/converso-whatsapp-api-go",
       "args": ["-dev"],
       "showLog": true
     }
@@ -219,7 +219,7 @@ docker-compose logs -f evolution-go
 
 ### GoLand
 
-1. **Run → Debug 'Evolution GO'**
+1. **Run → Debug 'Converso Whatsapp Api GO'**
 2. Adicionar breakpoints (Ctrl+F8)
 3. Debug com F5
 
@@ -231,7 +231,7 @@ docker-compose logs -f evolution-go
 
 ```bash
 # Executar com pprof
-go run cmd/evolution-go/main.go -dev &
+go run cmd/converso-whatsapp-api-go/main.go -dev &
 PID=$!
 
 # Gerar CPU profile (30 segundos)
@@ -347,7 +347,7 @@ sudo tcpdump -i any -A 'port 4000'
 go install github.com/go-delve/delve/cmd/dlv@latest
 
 # Debug
-dlv debug cmd/evolution-go/main.go -- -dev
+dlv debug cmd/converso-whatsapp-api-go/main.go -- -dev
 
 # Comandos:
 # break main.main - Breakpoint
@@ -373,10 +373,10 @@ Conectar ao PostgreSQL:
 
 ```bash
 # Ver uso de recursos
-docker stats evolution-go
+docker stats converso-whatsapp-api-go
 
 # Inspecionar container
-docker inspect evolution-go
+docker inspect converso-whatsapp-api-go
 ```
 
 ---

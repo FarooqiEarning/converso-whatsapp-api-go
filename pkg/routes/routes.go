@@ -41,7 +41,7 @@ type Routes struct {
 }
 
 func (r *Routes) AssignRoutes(eng *gin.Engine) {
-	// Configuração do CORS
+	// CORS configuration
 	eng.Use(func(c *gin.Context) {
 		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
 		c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
@@ -63,7 +63,7 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 		c.Status(http.StatusNoContent)
 	})
 
-	// Rotas para o gerenciador React (sem autenticação)
+	// Routes for the React manager (no authentication)
 	eng.Static("/assets", "./manager/dist/assets")
 
 	// Ajuste nas rotas do manager para suportar client-side routing do React

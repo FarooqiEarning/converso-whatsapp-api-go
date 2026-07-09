@@ -564,7 +564,7 @@ func (h *instanceHandler) GetLogs(c *gin.Context) {
 	// Converte as datas
 	startDate, err := time.Parse("2006-01-02", query.StartDate)
 	if err != nil {
-		startDate = time.Now().AddDate(0, 0, -7) // Default: 7 dias atrás
+		startDate = time.Now().AddDate(0, 0, -7) // Default: 7 days ago
 	}
 
 	endDate, err := time.Parse("2006-01-02", query.EndDate)

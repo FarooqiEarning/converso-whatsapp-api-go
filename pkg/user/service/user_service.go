@@ -321,12 +321,12 @@ func (u *userService) GetAvatar(data *GetAvatarStruct, instance *instance_model.
 		return nil, err
 	}
 
-	// 🔒 FIX: Verificar se o cliente está conectado antes de fazer a requisição
+	// 🔒 FIX: Check if client is connected before making request
 	if !client.IsConnected() {
 		return nil, errors.New("client is not connected to WhatsApp")
 	}
 
-	// 🔒 FIX: Verificar se o cliente está autenticado
+	// 🔒 FIX: Check if client is authenticated
 	if !client.IsLoggedIn() {
 		return nil, errors.New("client is not logged in to WhatsApp")
 	}
@@ -340,8 +340,8 @@ func (u *userService) GetAvatar(data *GetAvatarStruct, instance *instance_model.
 
 	var pic *types.ProfilePictureInfo
 
-	// 🔒 FIX: Adicionar timeout ao contexto para evitar que a requisição trave indefinidamente
-	// Usar timeout maior que o padrão do sendIQ (75s) para dar tempo suficiente
+	// 🔒 FIX: Add timeout to context to prevent request from hanging indefinitely
+	// Use timeout larger than sendIQ default (75s) to allow sufficient time
 	ctx, cancel := context.WithTimeout(context.Background(), 80*time.Second)
 	defer cancel()
 

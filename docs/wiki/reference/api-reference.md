@@ -1,6 +1,6 @@
 # Referência da API
 
-Referência rápida de endpoints disponíveis na API Evolution GO.
+Referência rápida de endpoints disponíveis na API Converso Whatsapp Api GO.
 
 ## Autenticação
 
@@ -37,7 +37,7 @@ http://localhost:4000
 - `POST /instance/reconnect` - Reconectar
 - `DELETE /instance/logout` - Fazer logout
 
-**Documentação completa:** [API de Instâncias](../guias-api/api-instances.md)
+**Documentação completa:** [API de Instâncias](../api-guides/api-instances.md)
 
 ---
 
@@ -63,26 +63,15 @@ http://localhost:4000
 - `POST /message/downloadmedia` - Download de mídia
 - `POST /message/status` - Status de entrega/leitura
 
-**Documentação completa:** [API de Mensagens](../guias-api/api-messages.md)
+**Documentação completa:** [API de Mensagens](../api-guides/api-messages.md)
 
 ---
 
 ### Usuários (13 endpoints)
 
-- `POST /user/info` - Informações do usuário
-- `POST /user/check` - Verificar número no WhatsApp
-- `POST /user/avatar` - Obter avatar
-- `GET /user/contacts` - Listar contatos
-- `GET /user/privacy` - Configurações de privacidade
-- `POST /user/privacy` - Atualizar privacidade
-- `POST /user/block` - Bloquear contato
-- `POST /user/unblock` - Desbloquear contato
-- `GET /user/blocklist` - Lista de bloqueados
-- `POST /user/profilePicture` - Atualizar foto de perfil
-- `POST /user/profileName` - Atualizar nome
-- `POST /user/profileStatus` - Atualizar status/recado
+QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS
 
-**Documentação completa:** [API de Usuários](../guias-api/api-user.md)
+**Documentação completa:** [API de Usuários](../api-guides/api-user.md)
 
 ---
 
@@ -100,7 +89,7 @@ http://localhost:4000
 - `POST /group/leave` - Sair do grupo
 - `GET /group/myall` - Grupos do usuário
 
-**Documentação completa:** [API de Grupos](../guias-api/api-groups.md)
+**Documentação completa:** [API de Grupos](../api-guides/api-groups.md)
 
 ---
 
@@ -114,7 +103,7 @@ http://localhost:4000
 - `POST /chat/unmute` - Reativar notificações
 - `POST /chat/history-sync` - Sincronizar histórico
 
-**Documentação completa:** [API de Chats](../guias-api/api-chats.md)
+**Documentação completa:** [API de Chats](../api-guides/api-chats.md)
 
 ---
 
@@ -127,7 +116,7 @@ http://localhost:4000
 - `POST /unlabel/chat` - Remover label do chat
 - `POST /unlabel/message` - Remover label da mensagem
 
-**Documentação completa:** [API de Labels](../guias-api/api-labels.md)
+**Documentação completa:** [API de Labels](../api-guides/api-labels.md)
 
 ---
 
@@ -137,7 +126,7 @@ http://localhost:4000
 - `POST /community/add` - Adicionar grupo
 - `POST /community/remove` - Remover grupo
 
-**Documentação completa:** [API de Comunidades](../guias-api/api-community.md)
+**Documentação completa:** [API de Comunidades](../api-guides/api-community.md)
 
 ---
 
@@ -150,7 +139,7 @@ http://localhost:4000
 - `POST /newsletter/subscribe` - Inscrever-se
 - `POST /newsletter/messages` - Listar mensagens
 
-**Documentação completa:** [API de Newsletters](../guias-api/api-newsletter.md)
+**Documentação completa:** [API de Newsletters](../api-guides/api-newsletter.md)
 
 ---
 
@@ -158,7 +147,7 @@ http://localhost:4000
 
 - `POST /call/reject` - Rejeitar chamada recebida
 
-**Documentação completa:** [API de Chamadas](../guias-api/api-call.md)
+**Documentação completa:** [API de Chamadas](../api-guides/api-call.md)
 
 ---
 
@@ -173,12 +162,12 @@ http://localhost:4000
 
 ### Guias de API
 
-- [Visão Geral da API](../guias-api/api-overview.md)
-- [Autenticação](../conceitos-core/authentication.md)
-- [Sistema de Eventos](../recursos-avancados/events-system.md)
+- [Visão Geral da API](../api-guides/api-overview.md)
+- [Autenticação](../core-concepts/authentication.md)
+- [Sistema de Eventos](../advanced-features/events-system.md)
 
 ---
 
 **Total de endpoints disponíveis: 79**
 
-**Documentação Evolution GO v1.0**
+**Documentação Converso Whatsapp Api GO v1.0**

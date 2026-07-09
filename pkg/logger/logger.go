@@ -35,9 +35,9 @@ type LogEntry struct {
 }
 
 func NewLoggerManager(config *config.Config) *LoggerManager {
-	// Garante que o diretório base de logs existe
+	// Ensures that the base logs directory exists
 	if err := os.MkdirAll(config.LogDirectory, 0755); err != nil {
-		logger.LogError("Falha ao criar diretório base de logs: %v", err)
+		logger.LogError("Failed to create base logs directory: %v", err)
 	}
 
 	return &LoggerManager{
@@ -58,19 +58,19 @@ func (lm *LoggerManager) GetLogger(instanceId string) *Logger {
 	lm.mu.Lock()
 	defer lm.mu.Unlock()
 
-	// Verificar novamente após obter o lock de escrita
+	// Check again after obtaining write lock
 	if logger, exists = lm.loggers[instanceId]; exists {
 		return logger
 	}
 
-	// Criar novo logger para a instância
+	// Create new logger for the instance
 	logger = newLogger(instanceId, lm.config)
 	lm.loggers[instanceId] = logger
 	return logger
 }
 
 func newLogger(instanceId string, config *config.Config) *Logger {
-	// Garante que o diretório existe
+	// Ensures that the directory exists
 	logPath := filepath.Join(config.LogDirectory, instanceId)
 	os.MkdirAll(logPath, 0755)
 
@@ -139,8 +139,8 @@ func (l *Logger) Close() error {
 	return l.writer.Close()
 }
 
-// GetLogs retorna os logs da instância com filtros opcionais
+// GetLogs returns the logs of the instance with optional filters
 func (l *Logger) GetLogs(startDate, endDate time.Time, level string, limit int) ([]LogEntry, error) {
-	// Implementação movida para o service
-	return nil, fmt.Errorf("método movido para instance_service")
+	// Implementation moved to the service
+	return nil, fmt.Errorf("method moved to instance_service")
 }

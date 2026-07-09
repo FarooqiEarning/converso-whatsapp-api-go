@@ -1,27 +1,27 @@
 <p align="center">
-  <a href="https://evolutionfoundation.com.br">
-    <img src="./public/hover-evolution.png" alt="Evolution Foundation" />
+  <a href="https://converso-whatsapp-apifoundation.com.br">
+    <img src="./public/hover-converso-whatsapp-api.png" alt="Converso Whatsapp Api Foundation" />
   </a>
 </p>
 
-<h1 align="center">Evolution Go</h1>
+<h1 align="center">Converso Whatsapp Api Go</h1>
 
 <p align="center">
-  High-performance WhatsApp API built in Go — part of the Evolution Foundation ecosystem.
+  High-performance WhatsApp API built in Go — part of the Converso Empire ecosystem.
 </p>
 
 <p align="center">
-  <a href="https://github.com/FarooqiEarning/converso-whatsapp-api-go/releases/latest"><img src="https://img.shields.io/github/v/release/evolution-foundation/evolution-go?include_prereleases&label=version&color=00ffa7" alt="Latest version" /></a>
+  <a href="https://github.com/FarooqiEarning/converso-whatsapp-api-go/releases/latest"><img src="https://img.shields.io/github/v/release/converso-whatsapp-api-foundation/converso-whatsapp-api-go?include_prereleases&label=version&color=00ffa7" alt="Latest version" /></a>
   <a href="https://opensource.org/licenses/Apache-2.0"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0" /></a>
-  <a href="https://docs.evolutionfoundation.com.br"><img src="https://img.shields.io/badge/Docs-evolutionfoundation.com.br-00ffa7" alt="Documentation" /></a>
-  <a href="https://evolutionfoundation.com.br/community"><img src="https://img.shields.io/badge/Community-Join%20us-white" alt="Community" /></a>
-  <a href="https://hub.docker.com/r/evoapicloud/evolution-go"><img src="https://img.shields.io/badge/Docker-evoapicloud-blue" alt="Docker image" /></a>
+  <a href="https://docs.converso-whatsapp-apifoundation.com.br"><img src="https://img.shields.io/badge/Docs-converso-whatsapp-apifoundation.com.br-00ffa7" alt="Documentation" /></a>
+  <a href="https://converso-whatsapp-apifoundation.com.br/community"><img src="https://img.shields.io/badge/Community-Join%20us-white" alt="Community" /></a>
+  <a href="https://hub.docker.com/r/evoapicloud/converso-whatsapp-api-go"><img src="https://img.shields.io/badge/Docker-evoapicloud-blue" alt="Docker image" /></a>
 </p>
 
 <p align="center">
-  <a href="https://evolutionfoundation.com.br">Website</a> &middot;
-  <a href="https://docs.evolutionfoundation.com.br">Documentation</a> &middot;
-  <a href="https://evolutionfoundation.com.br/community">Community</a> &middot;
+  <a href="https://converso-whatsapp-apifoundation.com.br">Website</a> &middot;
+  <a href="https://docs.converso-whatsapp-apifoundation.com.br">Documentation</a> &middot;
+  <a href="https://converso-whatsapp-apifoundation.com.br/community">Community</a> &middot;
   <a href="mailto:suporte@evofoundation.com.br">Support</a>
 </p>
 
@@ -30,11 +30,11 @@
 
 ## About
 
-**Evolution Go** is a high-performance WhatsApp API built in Go. Part of the Evolution Foundation ecosystem, it provides a robust, lightweight solution for WhatsApp integration using the [whatsmeow](https://github.com/tulir/whatsmeow) library.
+**Converso Whatsapp Api Go** is a high-performance WhatsApp API built in Go. Part of the Converso Whatsapp Api Foundation ecosystem, it provides a robust, lightweight solution for WhatsApp integration using the [whatsmeow](https://github.com/tulir/whatsmeow) library.
 
-## Part of the Evolution Foundation ecosystem
+## Part of the Converso Whatsapp Api Foundation ecosystem
 
-Evolution Go is one of the messaging engines maintained by Evolution Foundation. It is used as a WhatsApp provider by the [Evo CRM Community](https://github.com/evolution-foundation/evo-crm-community) and other projects in the ecosystem.
+Converso Whatsapp Api Go is one of the messaging engines maintained by Converso Whatsapp Api Foundation. It is used as a WhatsApp provider by the [Evo CRM Community](https://github.com/converso-whatsapp-api-foundation/evo-crm-community) and other projects in the ecosystem.
 
 ---
 
@@ -57,7 +57,7 @@ Evolution Go is one of the messaging engines maintained by Evolution Foundation.
 
 ```bash
 git clone https://github.com/FarooqiEarning/converso-whatsapp-api-go.git
-cd evolution-go
+cd converso-whatsapp-api-go
 make docker-build
 make docker-run
 ```
@@ -66,7 +66,7 @@ make docker-run
 
 ```bash
 git clone https://github.com/FarooqiEarning/converso-whatsapp-api-go.git
-cd evolution-go
+cd converso-whatsapp-api-go
 
 # Setup, configure and run
 make setup
@@ -85,7 +85,7 @@ Create a `.env` file:
 ```env
 # Server
 SERVER_PORT=8080
-CLIENT_NAME=evolution
+CLIENT_NAME=converso-whatsapp-api
 
 # Security
 GLOBAL_API_KEY=your-secure-api-key-here
@@ -112,7 +112,7 @@ LOGTYPE=console
 | Variable | Description | Default |
 |---|---|---|
 | `SERVER_PORT` | Server port | `8080` |
-| `CLIENT_NAME` | Client identifier | `evolution` |
+| `CLIENT_NAME` | Client identifier | `converso-whatsapp-api` |
 | `GLOBAL_API_KEY` | API authentication key | **Required** |
 | `DATABASE_SAVE_MESSAGES` | Enable message storage | `false` |
 | `WADEBUG` | WhatsApp debug level | `INFO` |
@@ -121,7 +121,7 @@ LOGTYPE=console
 
 ## License Activation
 
-Evolution Go requires a license to operate. On first run:
+Converso Whatsapp Api Go requires a license to operate. On first run:
 
 1. Start the server — API endpoints return `503` until activated
 2. Open the **Manager** at `http://localhost:8080/manager/login`
@@ -157,8 +157,8 @@ http://localhost:8080/swagger/index.html
 ## Project Structure
 
 ```
-evolution-go/
-├── cmd/evolution-go/     # Application entry point
+converso-whatsapp-api-go/
+├── cmd/converso-whatsapp-api-go/     # Application entry point
 ├── pkg/
 │   ├── core/            # License management & middleware
 │   ├── instance/        # Instance management
@@ -197,10 +197,10 @@ evolution-go/
 
 | Resource | Link |
 |---|---|
-| Website | [evolutionfoundation.com.br](https://evolutionfoundation.com.br) |
-| Documentation | [docs.evolutionfoundation.com.br](https://docs.evolutionfoundation.com.br) |
-| Community | [evolutionfoundation.com.br/community](https://evolutionfoundation.com.br/community) |
-| Docker Hub | [evoapicloud/evolution-go](https://hub.docker.com/r/evoapicloud/evolution-go) |
+| Website | [converso-whatsapp-apifoundation.com.br](https://converso-whatsapp-apifoundation.com.br) |
+| Documentation | [docs.converso-whatsapp-apifoundation.com.br](https://docs.converso-whatsapp-apifoundation.com.br) |
+| Community | [converso-whatsapp-apifoundation.com.br/community](https://converso-whatsapp-apifoundation.com.br/community) |
+| Docker Hub | [evoapicloud/converso-whatsapp-api-go](https://hub.docker.com/r/evoapicloud/converso-whatsapp-api-go) |
 | Changelog | [CHANGELOG.md](./CHANGELOG.md) |
 | Contributing | [CONTRIBUTING.md](./CONTRIBUTING.md) |
 | Security | [SECURITY.md](./SECURITY.md) |
@@ -209,15 +209,15 @@ evolution-go/
 
 ## Hosting
 
-Deploy Evolution Go with optimized infrastructure through our HostGator partnership:
+Deploy Converso Whatsapp Api Go with optimized infrastructure through our HostGator partnership:
 
-[**Evolution Go VPS — HostGator**](https://evolution-api.com/vps-evolution-go)
+[**Converso Whatsapp Api Go VPS — HostGator**](https://converso-whatsapp-api-api.com/vps-converso-whatsapp-api-go)
 
 ---
 
 ## Telemetry
 
-Evolution Go collects anonymous telemetry data (routes used, API version) to help improve the service. **No sensitive or personal data is collected.**
+Converso Whatsapp Api Go collects anonymous telemetry data (routes used, API version) to help improve the service. **No sensitive or personal data is collected.**
 
 ---
 
@@ -225,7 +225,7 @@ Evolution Go collects anonymous telemetry data (routes used, API version) to hel
 
 Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines on how to submit issues, propose features, and open pull requests.
 
-Join our [community](https://evolutionfoundation.com.br/community) to discuss ideas and collaborate.
+Join our [community](https://converso-whatsapp-apifoundation.com.br/community) to discuss ideas and collaborate.
 
 ---
 
@@ -238,25 +238,25 @@ For security issues, **do not open a public issue**. Email **suporte@evofoundati
 ## Acknowledgments
 
 - [whatsmeow](https://github.com/tulir/whatsmeow) by [Tulir Asokan](https://github.com/tulir) — WhatsApp protocol library
-- [Evolution API](https://github.com/evolution-foundation/evolution-api) — Node.js sister project
+- [Converso Whatsapp Api](https://github.com/converso-whatsapp-api-foundation/converso-whatsapp-api-api) — Node.js sister project
 
 ---
 
 ## License
 
-Evolution Go is licensed under the Apache License 2.0, with additional brand-protection conditions (LOGO/copyright preservation and Usage Notification requirement). See [LICENSE](./LICENSE) for full details.
+Converso Whatsapp Api Go is licensed under the Apache License 2.0, with additional brand-protection conditions (LOGO/copyright preservation and Usage Notification requirement). See [LICENSE](./LICENSE) for full details.
 
 For licensing inquiries, contact **suporte@evofoundation.com.br**.
 
 ## Trademarks
 
-"Evolution Foundation", "Evolution" and "Evolution Go" are trademarks of Evolution Foundation. See [TRADEMARKS.md](./TRADEMARKS.md) for the brand assets policy.
+"Converso Whatsapp Api Foundation", "Converso Whatsapp Api" and "Converso Whatsapp Api Go" are trademarks of Converso Whatsapp Api Foundation. See [TRADEMARKS.md](./TRADEMARKS.md) for the brand assets policy.
 
 Third-party attributions are documented in [NOTICE](./NOTICE).
 
 ---
 
 <p align="center">
-  Made by <a href="https://evolutionfoundation.com.br">Evolution Foundation</a> · © 2026
+  Made by <a href="https://converso-whatsapp-apifoundation.com.br">Converso Whatsapp Api Foundation</a> · © 2026
 </p>
 # converso-whatsapp-api-go

@@ -148,19 +148,19 @@ func (i *instanceRepository) GetAll(clientName string) ([]*instance_model.Instan
 
 func (i *instanceRepository) Delete(instanceId string) error {
 	return i.db.Transaction(func(tx *gorm.DB) error {
-		// Deleta todas as labels associadas à instância
+		// Deletes all labels associated with the instance
 		if err := tx.Where("instance_id = ?", instanceId).Delete(&label_model.Label{}).Error; err != nil {
 			return fmt.Errorf("erro ao deletar labels: %v", err)
 		}
 
-		// Deleta todas as mensagens associadas à instância
+		// Deletes all messages associated with the instance
 		if err := tx.Where("source = ?", instanceId).Delete(&message_model.Message{}).Error; err != nil {
 			return fmt.Errorf("erro ao deletar mensagens: %v", err)
 		}
 
-		// Deleta a instância
+		// Deletes the instance
 		if err := tx.Where("id = ?", instanceId).Delete(&instance_model.Instance{}).Error; err != nil {
-			return fmt.Errorf("erro ao deletar instância: %v", err)
+			return fmt.Errorf("error deleting instance: %v", err)
 		}
 
 		return nil

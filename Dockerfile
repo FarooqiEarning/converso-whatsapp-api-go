@@ -4,18 +4,18 @@ RUN apk update && apk add --no-cache git build-base libjpeg-turbo-dev libwebp-de
 
 WORKDIR /build
 
-# Copiar apenas arquivos de dependências primeiro para cachear o download
+# Copy only dependency files first to cache the download
 COPY go.mod go.sum ./
 
-# whatsmeow agora vem do proxy oficial (go.mau.fi/whatsmeow, sem replace local) —
-# não há mais submódulo whatsmeow-lib para copiar.
+# whatsmeow now comes from the official proxy (go.mau.fi/whatsmeow, without local replace) —
+# there is no longer a whatsmeow-lib submodule to copy.
 RUN go mod download
 
-# Copiar o restante do código
+# Copy the rest of the code
 COPY . .
 
 ARG VERSION=dev
-RUN CGO_ENABLED=1 go build -ldflags "-X main.version=${VERSION}" -o server ./cmd/evolution-go
+RUN CGO_ENABLED=1 go build -ldflags "-X main.version=${VERSION}" -o server ./cmd/converso-whatsapp-api-go
 
 FROM alpine:3.19.1 AS final
 

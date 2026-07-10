@@ -1,30 +1,30 @@
-# API de Comunidades
+# Communities API
 
-Documentação dos endpoints para gerenciar Comunidades WhatsApp.
+Documentation of endpoints for managing WhatsApp Communities.
 
-## 📋 Índice
+## 📋 Index
 
-- [Criar Comunidade](#criar-comunidade)
-- [Adicionar Grupos](#adicionar-grupos)
-- [Remover Grupos](#remover-grupos)
-
----
-
-## O que são Comunidades?
-
-**Comunidades** são um recurso do WhatsApp que permite agrupar vários grupos relacionados sob uma única estrutura. É como um "grupo de grupos".
-
-**Características**:
-- Uma comunidade pode conter **até 50 grupos**
-- Cada comunidade tem um **canal de anúncios** (grupo pai)
-- Membros da comunidade veem todos os grupos vinculados
-- Facilita organização de organizações, escolas, condomínios, etc.
+- [Create Community](#create-community)
+- [Add Groups](#add-groups)
+- [Remove Groups](#remove-groups)
 
 ---
 
-## Criar Comunidade
+## What are Communities?
 
-Cria uma nova comunidade WhatsApp.
+**Communities** are a WhatsApp feature that allows you to group multiple related groups under a single structure. It's like a "group of groups".
+
+**Features**:
+- A community can contain **up to 50 groups**
+- Each community has an **ad channel** (parent group)
+- Community members see all linked groups
+- Facilitates the organization of organizations, schools, condominiums, etc.
+
+---
+
+## Create Community
+
+Create a new WhatsApp community.
 
 **Endpoint**: `POST /community/create`
 
@@ -33,21 +33,19 @@ Cria uma nova comunidade WhatsApp.
 Content-Type: application/json
 apikey: SUA-CHAVE-API
 ```
-
 **Body**:
 ```json
 {
   "communityName": "Escola ABC"
 }
 ```
+**Parameters**:
 
-**Parâmetros**:
-
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Mandatory | Description |
 |-------|------|-------------|-----------|
-| `communityName` | string | ✅ Sim | Nome da comunidade |
+| `communityName` | string | ✅ Yes | Community name |
 
-**Resposta de Sucesso (200)**:
+**Successful Response (200)**:
 ```json
 {
   "message": "success",
@@ -66,14 +64,13 @@ apikey: SUA-CHAVE-API
   }
 }
 ```
+**Response Fields**:
+- `JID`: unique community ID (group format @g.us)
+- `OwnerJID`: Community creator
+- `GroupName`: Name and metadata
+- `GroupParent.IsParent`: true (indicates that it is a community)
 
-**Campos da Resposta**:
-- `JID`: ID único da comunidade (formato de grupo @g.us)
-- `OwnerJID`: Criador da comunidade
-- `GroupName`: Nome e metadados
-- `GroupParent.IsParent`: true (indica que é uma comunidade)
-
-**Exemplo cURL**:
+**cURL example**:
 ```bash
 curl -X POST http://localhost:4000/community/create \
   -H "Content-Type: application/json" \
@@ -82,12 +79,11 @@ curl -X POST http://localhost:4000/community/create \
     "communityName": "Condomínio Residencial"
   }'
 ```
-
 ---
 
-## Adicionar Grupos
+## Add Groups
 
-Adiciona (vincula) grupos existentes a uma comunidade.
+Adds (links) existing groups to a community.
 
 **Endpoint**: `POST /community/add`
 
@@ -101,17 +97,16 @@ Adiciona (vincula) grupos existentes a uma comunidade.
   ]
 }
 ```
+**Parameters**:
 
-**Parâmetros**:
-
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Mandatory | Description |
 |-------|------|-------------|-----------|
-| `communityJid` | string | ✅ Sim | JID da comunidade |
-| `groupJid` | array | ✅ Sim | Array de JIDs de grupos para adicionar |
+| `communityJid` | string | ✅ Yes | Community JID |
+| `groupJid` | array | ✅ Yes | Array of group JIDs to add |
 
-**Nota**: Os grupos devem **já existir** e você deve ser **admin** de ambos (comunidade e grupos).
+**Note**: The groups must **already exist** and you must be **admin** of both (community and groups).
 
-**Resposta de Sucesso (200)**:
+**Successful Response (200)**:
 ```json
 {
   "message": "success",
@@ -124,12 +119,11 @@ Adiciona (vincula) grupos existentes a uma comunidade.
   }
 }
 ```
+**Response Fields**:
+- `success`: Array of groups added successfully
+- `failed`: Array of groups that failed (does not exist, without permission, etc)
 
-**Campos da Resposta**:
-- `success`: Array de grupos adicionados com sucesso
-- `failed`: Array de grupos que falharam (não existe, sem permissão, etc)
-
-**Exemplo cURL**:
+**cURL example**:
 ```bash
 curl -X POST http://localhost:4000/community/add \
   -H "Content-Type: application/json" \
@@ -141,12 +135,11 @@ curl -X POST http://localhost:4000/community/add \
     ]
   }'
 ```
-
 ---
 
-## Remover Grupos
+## Remove Groups
 
-Remove (desvincula) grupos de uma comunidade.
+Removes (unlinks) groups from a community.
 
 **Endpoint**: `POST /community/remove`
 
@@ -159,17 +152,16 @@ Remove (desvincula) grupos de uma comunidade.
   ]
 }
 ```
+**Parameters**:
 
-**Parâmetros**:
-
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Mandatory | Description |
 |-------|------|-------------|-----------|
-| `communityJid` | string | ✅ Sim | JID da comunidade |
-| `groupJid` | array | ✅ Sim | Array de JIDs de grupos para remover |
+| `communityJid` | string | ✅ Yes | Community JID |
+| `groupJid` | array | ✅ Yes | Array of group JIDs to remove |
 
-**Nota**: Remover um grupo da comunidade **não deleta o grupo**, apenas o desvincula.
+**Note**: Removing a group from the community **does not delete the group**, just unlinks it.
 
-**Resposta de Sucesso (200)**:
+**Successful Response (200)**:
 ```json
 {
   "message": "success",
@@ -181,8 +173,7 @@ Remove (desvincula) grupos de uma comunidade.
   }
 }
 ```
-
-**Exemplo cURL**:
+**cURL example**:
 ```bash
 curl -X POST http://localhost:4000/community/remove \
   -H "Content-Type: application/json" \
@@ -194,39 +185,37 @@ curl -X POST http://localhost:4000/community/remove \
     ]
   }'
 ```
+---
+
+## Complete Management Flow
+
+### 1. Create Community and Organize Groups
+
+**Full flow**:
+
+1. **Create the community** using `POST /community/create`
+2. **Create the groups** that will be part of the community using `POST /group/create`
+3. **Add the groups to the community** using `POST /community/add` with the JIDs obtained in the previous steps
+
+Example:
+- First, create a "Municipal School" community and save the returned `JID`
+- Then, create two groups "1st Year A" and "2nd Year B" and save the JIDs
+- Finally, add the groups to the community using JIDs
+
+### 2. Reorganize Community
+
+To reorganize a community (remove old groups and add new ones):
+
+1. Use `POST /community/remove` to remove groups that are no longer part of
+2. Use `POST /community/add` to add new groups
+
+Example: If you need to replace the group "120363OLD1@g.us" with two new groups, first remove the old one and then add the new ones using the respective endpoints.
 
 ---
 
-## Fluxo Completo de Gerenciamento
+## Use Cases
 
-### 1. Criar Comunidade e Organizar Grupos
-
-**Fluxo completo**:
-
-1. **Criar a comunidade** usando `POST /community/create`
-2. **Criar os grupos** que farão parte da comunidade usando `POST /group/create`
-3. **Adicionar os grupos à comunidade** usando `POST /community/add` com os JIDs obtidos nos passos anteriores
-
-Exemplo:
-- Primeiro, crie uma comunidade "Escola Municipal" e guarde o `JID` retornado
-- Depois, crie dois grupos "1º Ano A" e "2º Ano B" e guarde os JIDs
-- Por fim, adicione os grupos à comunidade usando os JIDs
-
-### 2. Reorganizar Comunidade
-
-Para reorganizar uma comunidade (remover grupos antigos e adicionar novos):
-
-1. Use `POST /community/remove` para remover grupos que não fazem mais parte
-2. Use `POST /community/add` para adicionar novos grupos
-
-Exemplo: Se você precisa substituir o grupo "120363OLD1@g.us" por dois novos grupos, primeiro remova o antigo e depois adicione os novos usando os respectivos endpoints.
-
----
-
-## Casos de Uso
-
-### 1. Escola / Universidade
-
+### 1. School / University
 ```
 Comunidade: "Universidade XYZ"
 ├── Grupo: Administração
@@ -235,9 +224,7 @@ Comunidade: "Universidade XYZ"
 ├── Grupo: Medicina - 1º Ano
 └── Grupo: Eventos
 ```
-
-### 2. Condomínio
-
+### 2. Condominium
 ```
 Comunidade: "Condomínio Residencial"
 ├── Grupo: Síndico e Zeladores
@@ -246,9 +233,7 @@ Comunidade: "Condomínio Residencial"
 ├── Grupo: Churrasqueira (Reservas)
 └── Grupo: Comunicados Gerais
 ```
-
-### 3. Empresa
-
+### 3. Company
 ```
 Comunidade: "Empresa LTDA"
 ├── Grupo: Diretoria
@@ -257,9 +242,7 @@ Comunidade: "Empresa LTDA"
 ├── Grupo: Marketing
 └── Grupo: RH
 ```
-
-### 4. Igreja / Instituição Religiosa
-
+### 4. Church / Religious Institution
 ```
 Comunidade: "Igreja Central"
 ├── Grupo: Liderança
@@ -268,109 +251,105 @@ Comunidade: "Igreja Central"
 ├── Grupo: Eventos
 └── Grupo: Voluntários
 ```
-
 ---
 
-## Permissões e Limitações
+## Permissions and Limitations
 
-### Permissões Necessárias
+### Required Permissions
 
-Para gerenciar comunidades, você precisa ser:
-1. **Criador** da comunidade (para adicionar/remover grupos)
-2. **Admin** dos grupos que deseja vincular
+To manage communities, you need to be:
+1. **Community Creator** (to add/remove groups)
+2. **Admin** of the groups you want to link
 
-### Limitações do WhatsApp
+### WhatsApp Limitations
 
-| Limitação | Valor |
+| Limitation | Value |
 |-----------|-------|
-| Máximo de grupos por comunidade | 50 |
-| Máximo de participantes por grupo | 1024 |
-| Máximo de admins por grupo | Ilimitado |
+| Maximum groups per community | 50 |
+| Maximum participants per group | 1024 |
+| Maximum admins per group | Unlimited |
 
-### Comportamento
+### Behavior
 
-- **Desvincular grupo**: Não deleta o grupo, apenas remove da comunidade
-- **Deletar comunidade**: Não deleta os grupos vinculados
-- **Sair da comunidade**: Você sai de todos os grupos vinculados
+- **Unlink group**: Does not delete the group, just removes it from the community
+- **Delete community**: Does not delete linked groups
+- **Leave community**: You leave all linked groups
 
 ---
 
-## Códigos de Erro Comuns
+## Common Error Codes
 
-| Código | Erro | Solução |
+| Code | Error | Solution |
 |--------|------|---------|
-| 400 | `community name is required` | Forneça o nome da comunidade |
-| 400 | `community jid is required` | Forneça o JID da comunidade |
-| 400 | `group jid is required` | Forneça array de JIDs de grupos |
-| 500 | `instance not found` | Instância não conectada |
-| 500 | `error parse community jid` | JID inválido |
-| 500 | `error link group` | Sem permissão ou grupo não existe |
+| 400 | `community name is required` | Provide the community name |
+| 400 | `community jid is required` | Provide the community JID |
+| 400 | `group jid is required` | Provide array of group JIDs |
+| 500 | `instance not found` | Instance not connected |
+| 500 | `error parse community jid` | Invalid JID |
+| 500 | `error link group` | Without permission or group does not exist |
 
 ---
 
-## Boas Práticas
+## Good Practices
 
-### 1. Planeje a Estrutura
+### 1. Plan the Structure
 
-Antes de criar, defina a organização:
+Before creating, define the organization:
 ```
 Comunidade (Tema geral)
 ├── Grupo 1 (Categoria específica)
 ├── Grupo 2 (Categoria específica)
 └── Grupo 3 (Categoria específica)
 ```
+### 2. Clear Naming
 
-### 2. Nomeação Clara
-
-Use nomes descritivos:
-- ✅ "Escola ABC - 1º Ano A"
-- ✅ "Condomínio XYZ - Bloco A"
-- ❌ "Grupo 1"
+Use descriptive names:
+- ✅ "ABC School - 1st Year A"
+- ✅ "XYZ Condominium - Block A"
+- ❌ "Group 1"
 - ❌ "ABC"
 
-### 3. Canal de Anúncios
+### 3. Ad Channel
 
-A comunidade em si funciona como canal de anúncios para todos os grupos. Use-a para:
-- Comunicados gerais
-- Eventos importantes
-- Informações que afetam todos
+The community itself serves as an advertising channel for all groups. Use it to:
+- General announcements
+- Important events
+- Information that affects everyone
 
-### 4. Organize por Hierarquia
-
+### 4. Organize by Hierarchy
 ```
 Comunidade (Nível mais alto)
 └── Grupos (Nível específico)
     └── Participantes (Nível individual)
 ```
+### 5. Group Limit
 
-### 5. Limite de Grupos
-
-Não exceda 50 grupos por comunidade. Se precisar de mais:
-- Crie múltiplas comunidades
-- Reorganize grupos por temas
-- Arquive grupos inativos
-
----
-
-## Diferenças: Comunidade vs Grupo
-
-| Aspecto | Comunidade | Grupo |
-|---------|------------|-------|
-| Função | Agrupar grupos relacionados | Conversação direta |
-| Limite de membros | 50 grupos × 1024 = 51.200 | 1024 |
-| Estrutura | Hierárquica (pais) | Plana (participantes) |
-| Mensagens | Canal de anúncios | Conversa completa |
-| Admin | Admin da comunidade | Admin do grupo |
+Do not exceed 50 groups per community. If you need more:
+- Create multiple communities
+- Reorganize groups by themes
+- Archive inactive groups
 
 ---
 
-## Próximos Passos
+## Differences: Community vs Group
 
-- [API de Grupos](./api-groups.md) - Criar e gerenciar grupos
-- [API de Mensagens](./api-messages.md) - Enviar anúncios
-- [API de Usuários](./api-user.md) - Gerenciar contatos
-- [Visão Geral da API](./api-overview.md)
+| Appearance | Community | Group |
+|---------|-----------|-------|
+| Function | Group related groups | Direct conversation |
+| Member limit | 50 groups × 1024 = 51,200 | 1024 |
+| Structure | Hierarchical (parents) | Flat (participants) |
+| Messages | Ad channel | Full conversation |
+| Admin | Community admin | Group admin |
 
 ---
 
-**Documentação gerada para Converso Whatsapp Api GO v1.0**
+## Next Steps
+
+- [Groups API](./api-groups.md) - Create and manage groups
+- [Messages API](./api-messages.md) - Send announcements
+- [User API](./api-user.md) - Manage contacts
+- [API Overview](./api-overview.md)
+
+---
+
+**Documentation generated for Converso Whatsapp Api GO v1.0**

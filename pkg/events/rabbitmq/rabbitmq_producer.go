@@ -249,7 +249,7 @@ func (p *rabbitMQProducer) CreateGlobalQueues() error {
 
 	createdQueues := 0
 
-	// AMQP_SPECIFIC_EVENTS tem prioridade sobre AMQP_GLOBAL_EVENTS
+	// AMQP_SPECIFIC_EVENTS has priority over AMQP_GLOBAL_EVENTS
 	if len(p.amqpSpecificEvents) > 0 {
 		p.loggerWrapper.GetLogger("system").LogInfo("Using AMQP_SPECIFIC_EVENTS (priority over AMQP_GLOBAL_EVENTS)")
 
@@ -275,7 +275,7 @@ func (p *rabbitMQProducer) CreateGlobalQueues() error {
 	} else {
 		p.loggerWrapper.GetLogger("system").LogInfo("Using AMQP_GLOBAL_EVENTS (fallback mode)")
 
-		// Mapeia eventos globais para os eventos originais que precisam de filas (modo antigo)
+		// Maps global events to the original events that need queues (old way)
 		eventMap := map[string][]string{
 			"MESSAGE":       {"message"},
 			"SEND_MESSAGE":  {"sendmessage"},

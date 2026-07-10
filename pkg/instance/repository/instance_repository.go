@@ -68,7 +68,7 @@ func (i *instanceRepository) GetInstanceByName(name string) (*instance_model.Ins
 }
 
 func (i *instanceRepository) GetInstanceByID(instanceId string) (*instance_model.Instance, error) {
-	// Valida o formato do UUID
+	// Validates the UUID format
 	if _, err := uuid.Parse(instanceId); err != nil {
 		return nil, fmt.Errorf("invalid UUID format: %v", err)
 	}
@@ -168,7 +168,7 @@ func (i *instanceRepository) Delete(instanceId string) error {
 }
 
 func (i *instanceRepository) GetAdvancedSettings(instanceId string) (*instance_model.AdvancedSettings, error) {
-	// Valida o formato do UUID
+	// Validates the UUID format
 	if _, err := uuid.Parse(instanceId); err != nil {
 		return nil, fmt.Errorf("invalid UUID format: %v", err)
 	}
@@ -193,7 +193,7 @@ func (i *instanceRepository) GetAdvancedSettings(instanceId string) (*instance_m
 }
 
 func (i *instanceRepository) UpdateAdvancedSettings(instanceId string, settings *instance_model.AdvancedSettings) error {
-	// Valida o formato do UUID
+	// Validates the UUID format
 	if _, err := uuid.Parse(instanceId); err != nil {
 		return fmt.Errorf("invalid UUID format: %v", err)
 	}

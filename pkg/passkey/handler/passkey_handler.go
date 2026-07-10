@@ -169,9 +169,9 @@ func (h *PasskeyHandler) Confirm(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"ok": true})
 }
 
-// RegisterRoutes wires the 3 PUBLIC ceremony endpoints directly on the engine,
-// with NO auth group (mirrors core.LicenseRoutes). Call from main.go right
-// after the license routes.
+// RegisterRoutes wires the 3 PUBLIC ceremony endpoints directly on the engine
+// with NO auth group. These routes are unauthenticated and gated only by the
+// opaque short-lived ceremony token.
 func RegisterRoutes(eng *gin.Engine, svc whatsmeow_service.WhatsmeowService) {
 	h := NewPasskeyHandler(svc)
 	grp := eng.Group("/passkey-ceremony")

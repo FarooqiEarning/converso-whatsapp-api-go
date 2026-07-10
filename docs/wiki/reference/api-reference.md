@@ -1,173 +1,169 @@
-# Referência da API
+# API reference
 
-Referência rápida de endpoints disponíveis na API Converso Whatsapp Api GO.
+Quick reference of endpoints available in the Converso Whatsapp Api GO API.
 
-## Autenticação
+## Authentication
 
-Todos os endpoints requerem header de autenticação:
-
+All endpoints require authentication header:
 ```
 apikey: SUA-CHAVE-API
 ```
-
 ## Base URL
-
 ```
 http://localhost:4000
 ```
+---
+
+## Endpoints by Category
+
+### Instances (16 endpoints)
+
+**Management (requires GLOBAL_API_KEY):**
+- `POST /instance/create` - Create new instance
+- `GET /instance/all` - List all instances
+- `GET /instance/info/:instanceId` - Instance details
+- `DELETE /instance/delete/:instanceId` - Remove instance
+
+**Operations (requires instance token):**
+- `POST /instance/connect` - Start connection
+- `GET /instance/status` - Connection status
+- `GET /instance/qr` - Get QR Code
+- `POST /instance/pair` - Pair with code
+- `POST /instance/disconnect` - Disconnect
+- `POST /instance/reconnect` - Reconnect
+- `DELETE /instance/logout` - Log out
+
+**Full documentation:** [Instances API](../api-guides/api-instances.md)
 
 ---
 
-## Endpoints por Categoria
+### Messaging (16 endpoints)
 
-### Instâncias (16 endpoints)
-
-**Gerenciamento (requer GLOBAL_API_KEY):**
-- `POST /instance/create` - Criar nova instância
-- `GET /instance/all` - Listar todas as instâncias
-- `GET /instance/info/:instanceId` - Detalhes da instância
-- `DELETE /instance/delete/:instanceId` - Remover instância
-
-**Operações (requer token da instância):**
-- `POST /instance/connect` - Iniciar conexão
-- `GET /instance/status` - Status de conexão
-- `GET /instance/qr` - Obter QR Code
-- `POST /instance/pair` - Parear com código
-- `POST /instance/disconnect` - Desconectar
-- `POST /instance/reconnect` - Reconectar
-- `DELETE /instance/logout` - Fazer logout
-
-**Documentação completa:** [API de Instâncias](../api-guides/api-instances.md)
-
----
-
-### Mensagens (16 endpoints)
-
-**Envio:**
-- `POST /send/text` - Mensagem de texto
-- `POST /send/media` - Mídia (imagem/vídeo/áudio/documento)
-- `POST /send/link` - Link com preview
-- `POST /send/location` - Localização
-- `POST /send/contact` - Contato
-- `POST /send/poll` - Enquete
+**Shipping:**
+- `POST /send/text` - Text message
+- `POST /send/media` - Media (image/video/audio/document)
+- `POST /send/link` - Link with preview
+- `POST /send/location` - Location
+- `POST /send/contact` - Contact
+- `POST /send/poll` - Poll
 - `POST /send/sticker` - Sticker
-- `POST /send/button` - Botões interativos
-- `POST /send/list` - Lista de opções
+- `POST /send/button` - Interactive buttons
+- `POST /send/list` - List of options
 
-**Operações:**
-- `POST /message/react` - Reagir à mensagem
-- `POST /message/markread` - Marcar como lida
-- `POST /message/edit` - Editar mensagem
-- `POST /message/delete` - Deletar mensagem
-- `POST /message/presence` - Status de presença (digitando/gravando)
-- `POST /message/downloadmedia` - Download de mídia
-- `POST /message/status` - Status de entrega/leitura
+**Operations:**
+- `POST /message/react` - React to message
+- `POST /message/markread` - Mark as read
+- `POST /message/edit` - Edit message
+- `POST /message/delete` - Delete message
+- `POST /message/presence` - Presence status (typing/recording)
+- `POST /message/downloadmedia` - Download media
+- `POST /message/status` - Delivery/reading status
 
-**Documentação completa:** [API de Mensagens](../api-guides/api-messages.md)
-
----
-
-### Usuários (13 endpoints)
-
-QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS
-
-**Documentação completa:** [API de Usuários](../api-guides/api-user.md)
+**Full documentation:** [Messages API](../api-guides/api-messages.md)
 
 ---
 
-### Grupos (11 endpoints)
+### Users (13 endpoints)
 
-- `GET /group/list` - Listar grupos
-- `POST /group/create` - Criar grupo
-- `POST /group/info` - Informações do grupo
-- `POST /group/participant` - Gerenciar participantes
-- `POST /group/photo` - Atualizar foto
-- `POST /group/name` - Atualizar nome
-- `POST /group/description` - Atualizar descrição
-- `POST /group/invitelink` - Gerar link de convite
-- `POST /group/join` - Entrar via link
-- `POST /group/leave` - Sair do grupo
-- `GET /group/myall` - Grupos do usuário
+QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY: 500 CHARS
 
-**Documentação completa:** [API de Grupos](../api-guides/api-groups.md)
+**Full documentation:** [User API](../api-guides/api-user.md)
+
+---
+
+### Groups (11 endpoints)
+
+- `GET /group/list` - List groups
+- `POST /group/create` - Create group
+- `POST /group/info` - Group information
+- `POST /group/participant` - Manage participants
+- `POST /group/photo` - Update photo
+- `POST /group/name` - Update name
+- `POST /group/description` - Update description
+- `POST /group/invitelink` - Generate invite link
+- `POST /group/join` - Join via link
+- `POST /group/leave` - Leave the group
+- `GET /group/myall` - User groups
+
+**Full documentation:** [Groups API](../api-guides/api-groups.md)
 
 ---
 
 ### Chats (7 endpoints)
 
-- `POST /chat/pin` - Fixar conversa
-- `POST /chat/unpin` - Desfixar conversa
-- `POST /chat/archive` - Arquivar
-- `POST /chat/unarchive` - Desarquivar
-- `POST /chat/mute` - Silenciar
-- `POST /chat/unmute` - Reativar notificações
-- `POST /chat/history-sync` - Sincronizar histórico
+- `POST /chat/pin` - Pin conversation
+- `POST /chat/unpin` - Unpin conversation
+- `POST /chat/archive` - Archive
+- `POST /chat/unarchive` - Unarchive
+- `POST /chat/mute` - Mute
+- `POST /chat/unmute` - Reactivate notifications
+- `POST /chat/history-sync` - Sync history
 
-**Documentação completa:** [API de Chats](../api-guides/api-chats.md)
+**Full documentation:** [Chats API](../api-guides/api-chats.md)
 
 ---
 
 ### Labels (6 endpoints)
 
-- `POST /label/chat` - Adicionar label ao chat
-- `POST /label/message` - Adicionar label à mensagem
-- `POST /label/edit` - Editar label
-- `GET /label/list` - Listar labels
-- `POST /unlabel/chat` - Remover label do chat
-- `POST /unlabel/message` - Remover label da mensagem
+- `POST /label/chat` - Add label to chat
+- `POST /label/message` - Add label to message
+- `POST /label/edit` - Edit label
+- `GET /label/list` - List labels
+- `POST /unlabel/chat` - Remove chat label
+- `POST /unlabel/message` - Remove label from message
 
-**Documentação completa:** [API de Labels](../api-guides/api-labels.md)
+**Full documentation:** [Labels API](../api-guides/api-labels.md)
 
 ---
 
-### Comunidades (3 endpoints)
+### Communities (3 endpoints)
 
-- `POST /community/create` - Criar comunidade
-- `POST /community/add` - Adicionar grupo
-- `POST /community/remove` - Remover grupo
+- `POST /community/create` - Create community
+- `POST /community/add` - Add group
+- `POST /community/remove` - Remove group
 
-**Documentação completa:** [API de Comunidades](../api-guides/api-community.md)
+**Full documentation:** [Community API](../api-guides/api-community.md)
 
 ---
 
 ### Newsletters (6 endpoints)
 
-- `POST /newsletter/create` - Criar newsletter/canal
-- `GET /newsletter/list` - Listar newsletters
-- `POST /newsletter/info` - Informações da newsletter
-- `POST /newsletter/link` - Gerar link de convite
-- `POST /newsletter/subscribe` - Inscrever-se
-- `POST /newsletter/messages` - Listar mensagens
+- `POST /newsletter/create` - Create newsletter/channel
+- `GET /newsletter/list` - List newsletters
+- `POST /newsletter/info` - Newsletter information
+- `POST /newsletter/link` - Generate invitation link
+- `POST /newsletter/subscribe` - Subscribe
+- `POST /newsletter/messages` - List messages
 
-**Documentação completa:** [API de Newsletters](../api-guides/api-newsletter.md)
-
----
-
-### Chamadas (1 endpoint)
-
-- `POST /call/reject` - Rejeitar chamada recebida
-
-**Documentação completa:** [API de Chamadas](../api-guides/api-call.md)
+**Full documentation:** [Newsletters API](../api-guides/api-newsletter.md)
 
 ---
 
-## Recursos Adicionais
+### Calls (1 endpoint)
 
-### Documentação Interativa
+- `POST /call/reject` - Reject incoming call
 
-- **Swagger UI**: http://localhost:4000/swagger/index.html (quando servidor estiver rodando)
-- Teste endpoints diretamente no navegador
-- Visualize payloads de request/response
-- Documentação completa com exemplos
-
-### Guias de API
-
-- [Visão Geral da API](../api-guides/api-overview.md)
-- [Autenticação](../core-concepts/authentication.md)
-- [Sistema de Eventos](../advanced-features/events-system.md)
+**Full documentation:** [Call API](../api-guides/api-call.md)
 
 ---
 
-**Total de endpoints disponíveis: 79**
+## Additional Resources
 
-**Documentação Converso Whatsapp Api GO v1.0**
+### Interactive Documentation
+
+- **Swagger UI**: http://localhost:4000/swagger/index.html (when server is running)
+- Test endpoints directly in the browser
+- View request/response payloads
+- Complete documentation with examples
+
+### API Guides
+
+- [API Overview](../api-guides/api-overview.md)
+- [Authentication](../core-concepts/authentication.md)
+- [Events System](../advanced-features/events-system.md)
+
+---
+
+**Total available endpoints: 79**
+
+**Documentation Converso Whatsapp Api GO v1.0**

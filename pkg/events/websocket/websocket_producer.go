@@ -122,7 +122,7 @@ func (p *websocketProducer) Produce(queueName string, payload []byte, instanceID
 		p.loggerWrapper.GetLogger(instanceID).LogInfo("WebSocket message successfully sent to instance %s on queue %s", instanceID, queueName)
 	}
 
-	// Envia para todos os clientes broadcast
+	// Sends to all broadcast clients
 	for _, conn := range p.broadcast {
 		err := conn.WriteJSON(message)
 		if err != nil {

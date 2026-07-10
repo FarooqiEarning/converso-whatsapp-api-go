@@ -1151,7 +1151,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 
 		mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] ===== MESSAGE RECEIVED ===== ID: %s, From: %s, Type: %s, Size: %s", mycli.userID, evt.Info.ID, evt.Info.Chat.String(), evt.Info.Type, messageSize)
 
-		// se readMessages for true ele marca como lida
+		// if readMessages is true it marks it as read
 		if mycli.Instance.ReadMessages {
 			messageIDs := []string{evt.Info.ID}
 			err := mycli.WAClient.MarkRead(context.Background(), messageIDs, time.Now(), evt.Info.Sender, evt.Info.Sender)
@@ -1172,12 +1172,12 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 			return
 		}
 
-		// Verifica advanced settings para ignorar grupos
+		// Check advanced settings to ignore groups
 		if (mycli.config.EventIgnoreGroup || mycli.Instance.IgnoreGroups) && strings.Contains(evt.Info.Chat.String(), "@g.us") {
 			return
 		}
 
-		// Verifica advanced settings para ignorar status/broadcast
+		// Check advanced settings to ignore status/broadcast
 		if (mycli.config.EventIgnoreStatus || mycli.Instance.IgnoreStatus) && (strings.Contains(evt.Info.Chat.String(), "@broadcast") || strings.Contains(evt.Info.ID, "@broadcast")) {
 			return
 		}
@@ -1191,7 +1191,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 		if strings.Contains(senderStr, "@lid") && strings.Contains(senderAltStr, "@s.whatsapp.net") {
 			mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] Detected LID/WhatsApp JID swap case - Sender: %s, SenderAlt: %s", mycli.userID, senderStr, senderAltStr)
 
-			// Limpa os IDs antes de fazer a troca
+			// Clear IDs before making the switch
 			cleanSenderAlt := cleanSenderID(senderAltStr)
 			cleanSender := cleanSenderID(senderStr)
 
@@ -1223,10 +1223,10 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 			}
 		}
 
-		// Auto-marca mensagens como lidas se configurado
+		// Auto-mark messages as read if configured
 		if mycli.Instance.ReadMessages && !evt.Info.IsFromMe {
 			go func() {
-				time.Sleep(1 * time.Second) // Pequeno delay para parecer mais natural
+				time.Sleep(1 * time.Second) // Small delay to look more natural
 				err := mycli.WAClient.MarkRead(context.Background(), []types.MessageID{evt.Info.ID}, evt.Info.Timestamp, evt.Info.Chat, evt.Info.Sender)
 				if err != nil {
 					mycli.loggerWrapper.GetLogger(mycli.userID).LogError("[%s] Failed to auto-mark message as read: %v", mycli.userID, err)
@@ -1305,11 +1305,11 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 						pollInfo := &types.MessageInfo{
 							ID: pollKey.GetID(),
 							MessageSource: types.MessageSource{
-								Chat: evt.Info.Chat, // Usar o chat do evento atual
+								Chat: evt.Info.Chat, // Use current event chat
 							},
 						}
 
-						// Construir modelo de voto usando helper seguro
+						// Build voting model using secure helper
 						// evt.Info has already undergone JID swap, so Sender = real number
 						pollVote := poll_service.BuildPollVoteFromEvent(
 							pollInfo,
@@ -1871,7 +1871,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 
 		dataMap["reason"] = evt.Reason.String()
 
-		// Enviar evento LoggedOut para webhook/RabbitMQ ANTES de matar o canal
+		// Send LoggedOut event to webhook/RabbitMQ BEFORE killing the channel
 		postMap["instanceToken"] = mycli.Instance.Token
 		postMap["instanceId"] = mycli.userID
 		postMap["instanceName"] = mycli.Instance.Name
@@ -1887,7 +1887,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 
 			mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] ===== DISPATCHING LOGGEDOUT EVENT ===== Queue: %s", mycli.userID, queueName)
 
-			// Enviar para webhook/RabbitMQ
+			// Send to webhook/RabbitMQ
 			go mycli.service.CallWebhook(mycli.Instance, queueName, values)
 
 			if mycli.config.AmqpGlobalEnabled || mycli.config.NatsGlobalEnabled {
@@ -1896,7 +1896,7 @@ func (mycli *MyClient) myEventHandler(rawEvt interface{}) {
 			}
 		}
 
-		// Agora mata o canal DEPOIS de enviar o evento
+		// Now kill the channel AFTER sending the event
 		mycli.killChannel[mycli.userID] <- true
 	case *events.ChatPresence:
 		doWebhook = true
@@ -2475,7 +2475,7 @@ func getExtensionFromMimeType(mimeType string) string {
 func (w *whatsmeowService) SendToGlobalQueues(eventType string, payload []byte, userId string) {
 	w.loggerWrapper.GetLogger(userId).LogInfo("[%s] Starting sendToGlobalQueues for event: %s", userId, eventType)
 
-	// AMQP: AMQP_SPECIFIC_EVENTS tem prioridade sobre AMQP_GLOBAL_EVENTS
+	// AMQP: AMQP_SPECIFIC_EVENTS has priority over AMQP_GLOBAL_EVENTS
 	if w.config.AmqpGlobalEnabled {
 		var shouldSendToAmqp bool
 		var amqpQueueName string
@@ -2490,10 +2490,10 @@ func (w *whatsmeowService) SendToGlobalQueues(eventType string, payload []byte, 
 				w.loggerWrapper.GetLogger(userId).LogInfo("[%s] Event %s found in AMQP_SPECIFIC_EVENTS", userId, eventType)
 			}
 		} else {
-			// Fallback para AMQP_GLOBAL_EVENTS (modo antigo com grupos de eventos)
+			// Fallback to AMQP_GLOBAL_EVENTS (old way with event groups)
 			w.loggerWrapper.GetLogger(userId).LogInfo("[%s] Using AMQP_GLOBAL_EVENTS (fallback mode)", userId)
 
-			// Mapeia o evento do Whatsmeow para o tipo de evento global
+			// Maps Whatsmeow event to global event type
 			var globalEventType string
 			switch eventType {
 			case "Message":
@@ -2807,7 +2807,7 @@ func NewWhatsmeowService(
 	natsProducer producer_interfaces.Producer,
 	loggerWrapper *logger_wrapper.LoggerManager,
 ) WhatsmeowService {
-	// Inicializar PollService de forma segura
+	// Initialize PollService securely
 	pollSvc := poll_service.NewPollService(authDB, loggerWrapper)
 
 	return &whatsmeowService{
@@ -2881,7 +2881,7 @@ func (w *whatsmeowService) ConfirmPasskey(instanceId string) error {
 	return nil
 }
 
-// cleanSenderID remove a parte ":numero" do sender ID para exibir apenas o remoteJid correto
+// cleanSenderID removes the ":number" part of the sender ID to display only the correct remoteJid
 // Exemplo: "557499879409:3@s.whatsapp.net" -> "557499879409@s.whatsapp.net"
 func cleanSenderID(senderID string) string {
 	// Search for pattern ":number" before @

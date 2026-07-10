@@ -1,287 +1,243 @@
-# Configuração
+# Configuration
 
-Referência completa de variáveis de ambiente do Converso Whatsapp Api GO.
+Complete reference of Converso Whatsapp Api GO environment variables.
 
-Para exemplos práticos, consulte: `docker/examples/.env.example`
+For practical examples, see: `docker/examples/.env.example`
 
-## Configuração via Ambiente
+## Configuration via Environment
 
-As configurações podem ser definidas através de:
-- **Variáveis de ambiente** (Docker, Kubernetes)
-- **Arquivo `.env`** (instalação local)
+Settings can be configured via:
+- **Environment variables** (Docker, Kubernetes)
+- **`.env`** file (local installation)
 
 ---
 
-## Variáveis Obrigatórias
+## Mandatory Variables
 
 ### GLOBAL_API_KEY
 
-Chave de autenticação para acesso à API.
+Authentication key for API access.
 
-- **Tipo**: String (UUID recomendado)
-- **Obrigatório**: Sim
-
+- **Type**: String (recommended UUID)
+- **Required**: Yes
 ```env
 GLOBAL_API_KEY=df16caad-d0d2-41b2-bec5-75b90048a0db
 ```
-
-**Geração:**
+**Generation:**
 ```bash
 # UUID v4
 uuidgen
 
-# Ou via Python
+# Or via Python
 python3 -c "import uuid; print(uuid.uuid4())"
 ```
+### DATABASE_SAVE_MESSAGES
 
-### DATABASE_SAVE_MESSAGES  
+Enables message persistence in the database.
 
-Habilita persistência de mensagens no banco de dados.
-
-- **Tipo**: Boolean
-- **Obrigatório**: Sim
-- **Padrão**: `false`
-
+- **Type**: Boolean
+- **Required**: Yes
+- **Default**: `false`
 ```env
 DATABASE_SAVE_MESSAGES=false
 ```
-
-**Nota**: `true` aumenta significativamente o uso de storage. Recomendado apenas quando necessário manter histórico completo.
+**Note**: `true` significantly increases storage usage. Recommended only when necessary to maintain complete history.
 
 ---
 
-## Servidor
+## Server
 
 ### SERVER_PORT
 
-Porta HTTP do servidor API.
+API server HTTP port.
 
-- **Tipo**: Integer
-- **Padrão**: `4000`
-
+- **Type**: Integer
+- **Default**: `4000`
 ```env
 SERVER_PORT=4000
 ```
-
 ### CLIENT_NAME
 
-Identificador do cliente/instalação.
+Customer/facility identifier.
 
-- **Tipo**: String
-
+- **Type**: String
 ```env
 CLIENT_NAME=converso-whatsapp-api-production
 ```
-
 ### OS_NAME
 
-Sistema operacional do ambiente.
+Operating system of the environment.
 
-- **Tipo**: String
-- **Valores**: `Linux`, `Windows`, `macOS`
-
+- **Type**: String
+- **Values**: `Linux`, `Windows`, `macOS`
 ```env
 OS_NAME=Linux
 ```
-
 ---
 
-## Banco de Dados PostgreSQL
+## PostgreSQL Database
 
 ### POSTGRES_AUTH_DB
 
-String de conexão para banco de autenticação.
+Connection string for authentication bank.
 
-- **Formato**: `postgresql://user:pass@host:port/database?sslmode=disable`
-
+- **Format**: `postgresql://user:pass@host:port/database?sslmode=disable`
 ```env
 POSTGRES_AUTH_DB=postgresql://postgres:senha@postgres:5432/evogo_auth?sslmode=disable
 ```
-
 ### POSTGRES_USERS_DB
 
-String de conexão para banco de dados de usuários.
-
+Connection string for user database.
 ```env
 POSTGRES_USERS_DB=postgresql://postgres:senha@postgres:5432/evogo_users?sslmode=disable
 ```
-
-**Componentes da URL:**
-- `postgres` - usuário
-- `senha` - password (substituir)
-- `postgres` - hostname (ou `localhost`)
-- `5432` - porta
+**URL Components:**
+- `postgres` - user
+- `password` - password (replace)
+- `postgres` - hostname (or `localhost`)
+- `5432` - port
 - `evogo_auth` / `evogo_users` - database name
 
 ---
 
-## Logs e Debug
+## Logs and Debug
 
 ### WADEBUG
 
-Nível de logging do WhatsApp.
+WhatsApp logging level.
 
-- **Valores**: `ERROR`, `INFO`, `DEBUG`
-- **Padrão**: `INFO`
-
+- **Values**: `ERROR`, `INFO`, `DEBUG`
+- **Default**: `INFO`
 ```env
 WADEBUG=INFO
 ```
-
-- `ERROR` - Apenas erros críticos
-- `INFO` - Informações importantes
-- `DEBUG` - Detalhamento completo (uso em development)
+- `ERROR` - Only critical errors
+- `INFO` - Important information
+- `DEBUG` - Complete details (use in development)
 
 ### LOGTYPE
 
-Destino de saída dos logs.
+Log output destination.
 
-- **Valores**: `console`, `file`
-- **Padrão**: `console`
-
+- **Values**: `console`, `file`
+- **Default**: `console`
 ```env
 LOGTYPE=console
 ```
-
 ### LOG_DIRECTORY
 
-Diretório para arquivos de log (quando `LOGTYPE=file`).
+Directory for log files (when `LOGTYPE=file`).
 
-- **Padrão**: `./logs`
-
+- **Default**: `./logs`
 ```env
 LOG_DIRECTORY=/app/logs
 ```
-
 ### LOG_MAX_SIZE
 
-Tamanho máximo de cada arquivo de log em MB.
+Maximum size of each log file in MB.
 
-- **Padrão**: `100`
-
+- **Default**: `100`
 ```env
 LOG_MAX_SIZE=100
 ```
-
 ### LOG_MAX_BACKUPS
 
-Número de arquivos de log rotacionados a manter.
+Number of rotated log files to keep.
 
-- **Padrão**: `5`
-
+- **Default**: `5`
 ```env
 LOG_MAX_BACKUPS=5
 ```
-
 ### LOG_MAX_AGE
 
-Dias de retenção de arquivos de log.
+Log file retention days.
 
-- **Padrão**: `30`
-
+- **Default**: `30`
 ```env
 LOG_MAX_AGE=30
 ```
-
 ### LOG_COMPRESS
 
-Compressão de logs rotacionados.
+Rotated log compression.
 
-- **Tipo**: Boolean
-- **Padrão**: `true`
-
+- **Type**: Boolean
+- **Default**: `true`
 ```env
 LOG_COMPRESS=true
 ```
-
 ---
 
-## Conexão e Comportamento
+## Connection and Behavior
 
 ### CONNECT_ON_STARTUP
 
-Conecta automaticamente todas as instâncias ao iniciar o servidor.
+Automatically connects all instances when starting the server.
 
-- **Tipo**: Boolean
-- **Padrão**: `false`
-
+- **Type**: Boolean
+- **Default**: `false`
 ```env
 CONNECT_ON_STARTUP=false
 ```
-
-**Recomendação**: `false` para maior controle sobre o ciclo de vida das instâncias.
+**Recommendation**: `false` for greater control over the lifecycle of instances.
 
 ### WEBHOOK_FILES
 
-Envia URLs de mídia nos payloads de webhook.
+Sends media URLs in webhook payloads.
 
-- **Tipo**: Boolean
-- **Padrão**: `true`
-
+- **Type**: Boolean
+- **Default**: `true`
 ```env
 WEBHOOK_FILES=true
 ```
-
 ### QRCODE_MAX_COUNT
 
-Número máximo de tentativas de geração de QR Code antes de exigir reconexão manual.
+Maximum number of QR Code generation attempts before requiring manual reconnection.
 
-- **Tipo**: Integer
-- **Padrão**: `5`
-
+- **Type**: Integer
+- **Default**: `5`
 ```env
 QRCODE_MAX_COUNT=5
 ```
-
 ### CHECK_USER_EXISTS
 
-Valida existência do destinatário no WhatsApp antes de enviar mensagem.
+Validates the recipient's existence on WhatsApp before sending a message.
 
-- **Tipo**: Boolean
-- **Padrão**: `true`
-
+- **Type**: Boolean
+- **Default**: `true`
 ```env
 CHECK_USER_EXISTS=true
 ```
-
-**Nota**: `false` pode resultar em erros de envio para números inválidos.
+**Note**: `false` may result in sending errors for invalid numbers.
 
 ### EVENT_IGNORE_GROUP
 
-Ignora eventos originados de grupos.
+Ignores events originating from groups.
 
-- **Tipo**: Boolean
-- **Padrão**: `false`
-
+- **Type**: Boolean
+- **Default**: `false`
 ```env
 EVENT_IGNORE_GROUP=false
 ```
-
 ### EVENT_IGNORE_STATUS
 
-Ignora eventos de status/stories.
+Ignores status/stories events.
 
-- **Tipo**: Boolean
-- **Padrão**: `true`
-
+- **Type**: Boolean
+- **Default**: `true`
 ```env
 EVENT_IGNORE_STATUS=true
 ```
-
 ---
 
 ## Webhooks
 
 ### WEBHOOK_URL
 
-URL de destino para callbacks HTTP de eventos.
-
+Destination URL for event HTTP callbacks.
 ```env
 WEBHOOK_URL=https://api.seudominio.com/webhook
 ```
-
-Eventos serão enviados via POST com payload JSON:
-
+Events will be sent via POST with JSON payload:
 ```json
 {
   "event": "messages.upsert",
@@ -289,248 +245,204 @@ Eventos serão enviados via POST com payload JSON:
   "data": { ... }
 }
 ```
-
 ---
 
 ## RabbitMQ (AMQP)
 
-Sistema de filas para processamento assíncrono de eventos.
+Queuing system for asynchronous event processing.
 
 ### AMQP_URL
 
-URL de conexão RabbitMQ.
+RabbitMQ connection URL.
 
-- **Formato**: `amqp://user:pass@host:port/vhost`
-
+- **Format**: `amqp://user:pass@host:port/vhost`
 ```env
 AMQP_URL=amqp://admin:admin@rabbitmq:5672/default
 ```
-
 ### AMQP_GLOBAL_ENABLED
 
-Habilita publicação global de eventos via RabbitMQ.
+Enables global event publishing via RabbitMQ.
 
-- **Tipo**: Boolean
-- **Padrão**: `false`
-
+- **Type**: Boolean
+- **Default**: `false`
 ```env
 AMQP_GLOBAL_ENABLED=true
 ```
-
 ### AMQP_GLOBAL_EVENTS
 
-Lista de eventos a serem publicados (separados por vírgula).
-
+List of events to be published (separated by comma).
 ```env
 AMQP_GLOBAL_EVENTS=messages.upsert,messages.update,connection.update
 ```
-
-**Eventos disponíveis:**
-- `messages.upsert` - Nova mensagem recebida
-- `messages.update` - Atualização de mensagem (leitura, entrega)
-- `connection.update` - Mudança de status de conexão
-- Entre outros
+**Available events:**
+- `messages.upsert` - New message received
+- `messages.update` - Message update (read, deliver)
+- `connection.update` - Connection status change
+- Among others
 
 ---
 
 ## NATS
 
-Sistema de mensageria para eventos distribuídos.
+Messaging system for distributed events.
 
 ### NATS_URL
 
-URL do servidor NATS.
-
+NATS server URL.
 ```env
 NATS_URL=nats://localhost:4222
 ```
-
 ### NATS_GLOBAL_ENABLED
 
-Habilita publicação de eventos via NATS.
+Enables event publishing via NATS.
 
-- **Tipo**: Boolean
-- **Padrão**: `false`
-
+- **Type**: Boolean
+- **Default**: `false`
 ```env
 NATS_GLOBAL_ENABLED=true
 ```
-
 ---
 
-## MinIO/S3
+##MinIO/S3
 
-Armazenamento de objetos para mídia.
+Object storage for media.
 
 ### MINIO_ENABLED
 
-Habilita integração com MinIO/S3.
+Enables integration with MinIO/S3.
 
-- **Tipo**: Boolean
-- **Padrão**: `false`
-
+- **Type**: Boolean
+- **Default**: `false`
 ```env
 MINIO_ENABLED=true
 ```
-
 ### MINIO_ENDPOINT
 
-Endpoint do servidor de objetos.
-
+Object server endpoint.
 ```env
-# MinIO local
+# Local MinIO
 MINIO_ENDPOINT=localhost:9000
 
 # AWS S3
 MINIO_ENDPOINT=s3.amazonaws.com
 ```
-
 ### MINIO_ACCESS_KEY
 
-Access Key para autenticação.
-
+Access Key for authentication.
 ```env
 MINIO_ACCESS_KEY=minioadmin
 ```
+### MINIO_SECRET_KEY
 
-### MINIO_SECRET_KEY  
-
-Secret Key para autenticação.
-
+Secret Key for authentication.
 ```env
 MINIO_SECRET_KEY=minioadmin
 ```
-
 ### MINIO_BUCKET
 
-Nome do bucket para armazenamento de mídia.
-
+Bucket name for media storage.
 ```env
 MINIO_BUCKET=converso-whatsapp-api-media
 ```
-
-**Nota**: O bucket deve existir antes de habilitar a integração.
+**Note**: The bucket must exist before enabling the integration.
 
 ### MINIO_USE_SSL
 
-Utiliza HTTPS para conexões ao S3/MinIO.
+Uses HTTPS for connections to S3/MinIO.
 
-- **Tipo**: Boolean
-- **Padrão**: `false`
-
+- **Type**: Boolean
+- **Default**: `false`
 ```env
 MINIO_USE_SSL=true
 ```
-
 ### MINIO_REGION
 
-Região do bucket S3 (AWS).
+S3 bucket region (AWS).
 
-- **Padrão**: `us-east-1`
-
+- **Default**: `us-east-1`
 ```env
 MINIO_REGION=us-east-1
 ```
-
 ---
 
-## Proxy
+##Proxy
 
-Configuração de proxy HTTP para instâncias WhatsApp.
+HTTP proxy configuration for WhatsApp instances.
 
 ### PROXY_HOST
 
-Hostname do servidor proxy.
-
+Proxy server hostname.
 ```env
 PROXY_HOST=proxy.empresa.com
 ```
-
 ### PROXY_PORT
 
-Porta do proxy.
-
+Proxy port.
 ```env
 PROXY_PORT=8080
 ```
-
 ### PROXY_USERNAME
 
-Usuário para autenticação (se requerido).
-
+User for authentication (if required).
 ```env
 PROXY_USERNAME=usuario
 ```
-
 ### PROXY_PASSWORD
 
-Senha para autenticação (se requerido).
-
+Password for authentication (if required).
 ```env
 PROXY_PASSWORD=senha
 ```
-
 ---
 
-## Recursos Adicionais
+## Additional Resources
 
-### API_AUDIO_CONVERTER
+###API_AUDIO_CONVERTER
 
-URL de serviço externo para conversão de áudio.
-
+External service URL for audio conversion.
 ```env
 API_AUDIO_CONVERTER=https://converter.seudominio.com
 ```
-
 ### API_AUDIO_CONVERTER_KEY
 
-Chave de autenticação do serviço de conversão.
-
+Conversion service authentication key.
 ```env
 API_AUDIO_CONVERTER_KEY=chave-do-servico
 ```
-
 ---
 
-## Versão WhatsApp (Avançado)
+## WhatsApp Version (Advanced)
 
-**⚠️ Atenção**: Modificar a versão do WhatsApp pode resultar em bloqueio de conta. Use apenas quando estritamente necessário.
+**⚠️ Attention**: Modifying the WhatsApp version may result in account blocking. Use only when strictly necessary.
 
 ### WHATSAPP_VERSION_MAJOR
-
 ```env
 WHATSAPP_VERSION_MAJOR=2
 ```
-
 ### WHATSAPP_VERSION_MINOR
-
 ```env
 WHATSAPP_VERSION_MINOR=2412
 ```
-
 ### WHATSAPP_VERSION_PATCH
-
 ```env
 WHATSAPP_VERSION_PATCH=54
 ```
-
-**Recomendação**: Deixar não configurado para utilizar versão automática da biblioteca whatsmeow.
+**Recommendation**: Leave it unconfigured to use automatic version of the whatsmeow library.
 
 ---
 
-## Exemplo de Configuração Mínima
-
+## Minimum Configuration Example
 ```env
-# Obrigatórias
+# Mandatory
 GLOBAL_API_KEY=df16caad-d0d2-41b2-bec5-75b90048a0db
 DATABASE_SAVE_MESSAGES=false
 
-# Servidor
+# Server
 SERVER_PORT=4000
 CLIENT_NAME=converso-whatsapp-api
 OS_NAME=Linux
 
-# Banco de Dados
+# Database
 POSTGRES_AUTH_DB=postgresql://postgres:senha@postgres:5432/evogo_auth?sslmode=disable
 POSTGRES_USERS_DB=postgresql://postgres:senha@postgres:5432/evogo_users?sslmode=disable
 
@@ -538,21 +450,20 @@ POSTGRES_USERS_DB=postgresql://postgres:senha@postgres:5432/evogo_users?sslmode=
 WADEBUG=INFO
 LOGTYPE=console
 
-# Comportamento
+# Behavior
 CONNECT_ON_STARTUP=false
 WEBHOOK_FILES=true
 CHECK_USER_EXISTS=true
 EVENT_IGNORE_STATUS=true
 ```
+---
+
+## References
+
+- **[Installation](./installation.md)** - Installation guide
+- **[Quickstart](./quickstart.md)** - First use
+- **[.env.example](../../../docker/examples/.env.example)** - Complete example with all variables
 
 ---
 
-## Referências
-
-- **[Instalação](./installation.md)** - Guia de instalação
-- **[Início Rápido](./quickstart.md)** - Primeiro uso
-- **[.env.example](../../../docker/examples/.env.example)** - Exemplo completo com todas variáveis
-
----
-
-**Documentação Converso Whatsapp Api GO v1.0**
+**Documentation Converso Whatsapp Api GO v1.0**

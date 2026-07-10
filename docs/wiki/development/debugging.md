@@ -1,144 +1,131 @@
-# Debugging e Troubleshooting
+# Debugging and Troubleshooting
 
-Guia para resolver problemas comuns no Converso Whatsapp Api GO.
+Guide to resolve common problems in Converso Whatsapp Api GO.
 
-## Índice
+## Index
 
-- [Logs e Debug Mode](#logs-e-debug-mode)
-- [Problemas Comuns](#problemas-comuns)
-- [Debugging com IDE](#debugging-com-ide)
-- [Profiling de Performance](#profiling-de-performance)
-- [Análise de Banco de Dados](#análise-de-banco-de-dados)
+- [Logs and Debug Mode](#logs-e-debug-mode)
+- [Common Problems](#common-problems)
+- [Debugging with IDE](#debugging-with-ide)
+- [Performance Profiling](#performance-profiling)
+- [Database Analysis](#database-analysis)
 - [Network Debugging](#network-debugging)
-- [Ferramentas Úteis](#ferramentas-úteis)
+- [Useful Tools](#useful-tools)
 
 ---
 
-## Logs e Debug Mode
+## Logs and Debug Mode
 
-### Habilitar Debug Mode
-
+### Enable Debug Mode
 ```env
 # .env
 WADEBUG=DEBUG
 LOGTYPE=console  # ou 'file'
 ```
-
-### Visualizar Logs
-
+### View Logs
 ```bash
-# Logs em console
+# Console logs
 make dev
 
-# Logs em arquivo
+# Logs on file
 tail -f logs/converso-whatsapp-api-go.log
 
 # Docker
 docker-compose logs -f converso-whatsapp-api-go
 
-# Filtrar logs de erro
+# Filter error logs
 docker-compose logs converso-whatsapp-api-go | grep ERROR
 ```
+### Log Levels
 
-### Níveis de Log
-
-- **DEBUG**: Detalhes de execução (development)
-- **INFO**: Informações gerais (produção)
-- **WARN**: Avisos (produção)
-- **ERROR**: Erros (sempre)
+- **DEBUG**: Execution details (development)
+- **INFO**: General information (production)
+- **WARN**: Warnings (production)
+- **ERROR**: Errors (always)
 
 ---
 
-## Problemas Comuns
+## Common Problems
 
-### 1. Erro: "port 4000 already in use"
+### 1. Error: "port 4000 already in use"
 
-**Causa**: Outra aplicação usando a porta 4000.
+**Cause**: Another application using port 4000.
 
-**Solução**:
-
+**Solution**:
 ```bash
-# Verificar processo usando a porta
+# Check process using port
 lsof -i :4000
 
-# Ou
+# Or
 netstat -tuln | grep 4000
 
-# Matar processo
+# Kill process
 kill -9 <PID>
 
-# Ou alterar porta no .env
+# Or change port in .env
 SERVER_PORT=4001
 ```
+### 2. Error: "connection refused" (PostgreSQL)
 
-### 2. Erro: "connection refused" (PostgreSQL)
+**Cause**: PostgreSQL is not running or inaccessible.
 
-**Causa**: PostgreSQL não está rodando ou inacessível.
-
-**Solução**:
-
+**Solution**:
 ```bash
-# Verificar se PostgreSQL está rodando
+# Check if PostgreSQL is running
 sudo systemctl status postgresql
 
-# Ou via Docker
+# Or via Docker
 docker ps | grep postgres
 
-# Iniciar PostgreSQL
+# Start PostgreSQL
 sudo systemctl start postgresql
 
-# Ou via Docker
+# Or via Docker
 docker start postgres
 
-# Testar conexão
+# Test connection
 psql -h localhost -U postgres -d evogo_auth
 ```
+### 3. Error: "database does not exist"
 
-### 3. Erro: "database does not exist"
+**Cause**: Databases `evogo_auth` or `evogo_users` not created.
 
-**Causa**: Databases `evogo_auth` ou `evogo_users` não criados.
-
-**Solução**:
-
+**Solution**:
 ```bash
-# Criar databases
+# Create databases
 sudo -u postgres psql << EOF
 CREATE DATABASE evogo_auth;
 CREATE DATABASE evogo_users;
 EOF
 
-# Ou via Docker
+# Or via Docker
 docker exec -i postgres psql -U postgres << EOF
 CREATE DATABASE evogo_auth;
 CREATE DATABASE evogo_users;
 EOF
 ```
+### 4. Error: "invalid API key"
 
-### 4. Erro: "invalid API key"
+**Cause**: Incorrect or not configured API key.
 
-**Causa**: API key incorreta ou não configurada.
-
-**Solução**:
-
+**Solution**:
 ```bash
-# Verificar .env
+# Check .env
 cat .env | grep GLOBAL_API_KEY
 
-# Testar com API key correta
+# Test with correct API key
 curl -H "apikey: SUA-CHAVE" http://localhost:4000/server/ok
 ```
+### 5. QR Code Does Not Appear
 
-### 5. QR Code não Aparece
+**Cause**: Instance already connected or creation error.
 
-**Causa**: Instância já conectada ou erro de criação.
-
-**Solução**:
-
+**Solution**:
 ```bash
-# Verificar logs
+# Check logs
 docker-compose logs -f converso-whatsapp-api-go | grep QR
 
-# Deletar e recriar instância
+# Delete and recreate instance
 curl -X DELETE http://localhost:4000/instance/delete/NOME \
   -H "apikey: SUA-CHAVE"
 
@@ -147,59 +134,53 @@ curl -X POST http://localhost:4000/instance/create \
   -H "apikey: SUA-CHAVE" \
   -d '{"instanceName": "NOME"}'
 ```
+### 6. Webhook does not work
 
-### 6. Webhook não Funciona
+**Cause**: Invalid URL or unavailable endpoint.
 
-**Causa**: URL inválida ou endpoint indisponível.
-
-**Solução**:
-
+**Solution**:
 ```bash
-# Testar webhook manualmente
+# Test webhook manually
 curl -X POST https://seu-webhook.com/endpoint \
   -H "Content-Type: application/json" \
   -d '{"test": true}'
 
-# Verificar logs
+# Check logs
 docker-compose logs converso-whatsapp-api-go | grep webhook
 
-# Verificar configuração
+# Check configuration
 curl http://localhost:4000/instance/connectionState/NOME \
   -H "apikey: SUA-CHAVE"
 ```
+### 7. Message not sent
 
-### 7. Mensagem não Envia
+**Cause**: Instance disconnected, invalid number, or network error.
 
-**Causa**: Instância desconectada, número inválido, ou erro de rede.
-
-**Solução**:
-
+**Solution**:
 ```bash
-# Verificar conexão
+# Check connection
 curl http://localhost:4000/instance/connectionState/NOME \
   -H "apikey: SUA-CHAVE"
 
-# Verificar logs
+# Check logs
 docker-compose logs -f converso-whatsapp-api-go
 
-# Verificar formato do número
-# Correto: 5511999999999 (DDI + DDD + número)
-# Errado: 11999999999, +55 11 99999-9999
+# Check number format
+# Correct: 5511999999999 (ID + DDD + number)
+# Wrong: 11999999999, +55 11 99999-9999
 ```
-
 ---
 
-## Debugging com IDE
+## Debugging with IDE
 
 ### VSCode
 
-1. Abrir `Run and Debug` (Ctrl+Shift+D)
-2. Selecionar "Launch Converso Whatsapp Api GO"
-3. Adicionar breakpoints (F9)
-4. Iniciar debug (F5)
+1. Open `Run and Debug` (Ctrl+Shift+D)
+2. Select "Launch Converso Whatsapp Api GO"
+3. Add breakpoints (F9)
+4. Start debug (F5)
 
 **launch.json**:
-
 ```json
 {
   "version": "0.2.0",
@@ -216,66 +197,58 @@ docker-compose logs -f converso-whatsapp-api-go
   ]
 }
 ```
-
-### GoLand
+###GoLand
 
 1. **Run → Debug 'Converso Whatsapp Api GO'**
-2. Adicionar breakpoints (Ctrl+F8)
-3. Debug com F5
+2. Add breakpoints (Ctrl+F8)
+3. Debug with F5
 
 ---
 
-## Profiling de Performance
+## Performance Profiling
 
 ### CPU Profiling
-
 ```bash
-# Executar com pprof
+# Run with pprof
 go run cmd/converso-whatsapp-api-go/main.go -dev &
 PID=$!
 
-# Gerar CPU profile (30 segundos)
+# Generate CPU profile (30 seconds)
 curl http://localhost:4000/debug/pprof/profile?seconds=30 > cpu.prof
 
-# Analisar
+# To analyze
 go tool pprof cpu.prof
 
-# Comandos no pprof:
-# top10 - Top 10 funções
-# list <func> - Código da função
-# web - Visualização gráfica (requer graphviz)
+# Commands in pprof:
+# top10 - Top 10 functions
+# list <func> - Function code
+# web - Graphical visualization (requires graphviz)
 ```
-
 ### Memory Profiling
-
 ```bash
 # Heap snapshot
 curl http://localhost:4000/debug/pprof/heap > heap.prof
 
-# Analisar
+# To analyze
 go tool pprof heap.prof
 
-# Visualizar em browser
+# View in browser
 go tool pprof -http=:8081 heap.prof
 ```
-
 ### Goroutine Leaks
-
 ```bash
-# Ver goroutines ativas
+# View active goroutines
 curl http://localhost:4000/debug/pprof/goroutine?debug=1
 
-# Profile de goroutines
+# Goroutine profile
 curl http://localhost:4000/debug/pprof/goroutine > goroutine.prof
 go tool pprof goroutine.prof
 ```
-
 ---
 
-## Análise de Banco de Dados
+## Database Analysis
 
-### Queries Lentas
-
+### Slow Queries
 ```sql
 -- Habilitar log de queries lentas (PostgreSQL)
 ALTER DATABASE evogo_users SET log_min_duration_statement = 1000;
@@ -286,9 +259,7 @@ FROM pg_stat_statements
 ORDER BY mean_time DESC
 LIMIT 10;
 ```
-
-### Ver Conexões Ativas
-
+### View Active Connections
 ```sql
 -- PostgreSQL
 SELECT count(*) FROM pg_stat_activity;
@@ -297,9 +268,7 @@ SELECT datname, usename, state, query
 FROM pg_stat_activity
 WHERE datname IN ('evogo_auth', 'evogo_users');
 ```
-
-### Índices Faltantes
-
+### Missing Indexes
 ```sql
 -- Verificar scans sequenciais (ruim)
 SELECT schemaname, tablename, seq_scan, seq_tup_read
@@ -308,95 +277,86 @@ WHERE seq_scan > 0
 ORDER BY seq_tup_read DESC
 LIMIT 10;
 ```
-
 ---
 
 ## Network Debugging
 
-### Testar Conectividade
-
+### Test Connectivity
 ```bash
-# Testar se porta está aberta
+# Test if the door is open
 nc -zv localhost 4000
 
-# Testar endpoint
+# Test endpoint
 curl -v http://localhost:4000/server/ok
 
-# Com proxy
+# With proxy
 curl -x http://proxy:8080 http://localhost:4000/server/ok
 ```
-
-### Capturar Tráfego HTTP
-
+### Capture HTTP Traffic
 ```bash
 # tcpdump
 sudo tcpdump -i any -A 'port 4000'
 
 # Wireshark
-# Filtro: tcp.port == 4000
+# Filter: tcp.port == 4000
 ```
-
 ---
 
-## Ferramentas Úteis
+## Useful Tools
 
 ### 1. delve (Go Debugger)
-
 ```bash
-# Instalar
+# Install
 go install github.com/go-delve/delve/cmd/dlv@latest
 
 # Debug
 dlv debug cmd/converso-whatsapp-api-go/main.go -- -dev
 
-# Comandos:
+# Commands:
 # break main.main - Breakpoint
-# continue - Continuar
-# next - Próxima linha
-# print var - Imprimir variável
+# continue - Continue
+# next - Next line
+# print var - Print variable
 ```
-
 ### 2. Postman/Insomnia
 
-Importar collection Swagger:
+Import Swagger collection:
 - URL: http://localhost:4000/swagger/doc.json
 
-### 3. pgAdmin / DBeaver
+### 3. pgAdmin/DBeaver
 
-Conectar ao PostgreSQL:
+Connect to PostgreSQL:
 - Host: localhost
 - Port: 5432
 - Database: evogo_users
 - Username: postgres
 
 ### 4. Docker Stats
-
 ```bash
-# Ver uso de recursos
+# View resource usage
 docker stats converso-whatsapp-api-go
 
-# Inspecionar container
+# Inspect container
 docker inspect converso-whatsapp-api-go
 ```
+---
+
+## Troubleshooting Checklist
+
+When something doesn't work:
+
+1. ✅ Check logs: `docker-compose logs -f`
+2. ✅ Check .env: correct variables?
+3. ✅ Check PostgreSQL: is it running?
+4. ✅ Check port: 4000 free?
+5. ✅ Check API key: is it correct?
+6. ✅ Test health check: `/server/ok`
+7. ✅ Check Swagger: updated documentation?
+8. ✅ Check Go version: 1.24+?
 
 ---
 
-## Checklist de Troubleshooting
-
-Quando algo não funciona:
-
-1. ✅ Verificar logs: `docker-compose logs -f`
-2. ✅ Verificar .env: variáveis corretas?
-3. ✅ Verificar PostgreSQL: está rodando?
-4. ✅ Verificar porta: 4000 livre?
-5. ✅ Verificar API key: está correta?
-6. ✅ Testar health check: `/server/ok`
-7. ✅ Verificar Swagger: documentação atualizada?
-8. ✅ Verificar versão Go: 1.24+?
-
----
-
-## Recursos Adicionais
+## Additional Resources
 
 - **Go Debugging**: https://go.dev/doc/gdb
 - **GORM Debugging**: https://gorm.io/docs/logger.html
@@ -404,4 +364,4 @@ Quando algo não funciona:
 
 ---
 
-**Mantido por**: Equipe EvoAI Services
+**Maintained by**: EvoAI Services Team

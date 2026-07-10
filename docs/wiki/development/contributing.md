@@ -1,50 +1,49 @@
-# Como Contribuir
+# How to Contribute
 
-Guia para contribuir com o Converso Whatsapp Api GO.
+Guide to contributing to Converso Whatsapp Api GO.
 
-## Índice
+##Index
 
-- [Como Contribuir](#como-contribuir)
-- [Código de Conduta](#código-de-conduta)
-- [Reportando Bugs](#reportando-bugs)
-- [Sugerindo Features](#sugerindo-features)
+- [How to Contribute](#how-to-contribute)
+- [Code of Conduct](#code-of-conduct)
+- [Reporting Bugs](#reporting-bugs)
+- [Suggesting Features](#suggesting-features)
 - [Pull Requests](#pull-requests)
-- [Padrões de Código](#padrões-de-código)
-- [Processo de Review](#processo-de-review)
+- [Code Patterns](#code-patterns)
+- [Review Process](#review-process)
 
 ---
 
-## Como Contribuir
+## How to Contribute
 
-Contribuições são bem-vindas! Você pode contribuir:
+Contributions are welcome! You can contribute:
 
-- 🐛 Reportando bugs
-- 💡 Sugerindo novas features
-- 📝 Melhorando documentação
-- 🔧 Corrigindo bugs
-- ✨ Implementando features
-
----
-
-## Código de Conduta
-
-- Seja respeitoso e profissional
-- Aceite feedback construtivo
-- Foque no que é melhor para a comunidade
-- Mostre empatia com outros membros
+- 🐛 Reporting bugs
+- 💡 Suggesting new features
+- 📝 Improving documentation
+- 🔧 Fixing bugs
+- ✨ Implementing features
 
 ---
 
-## Reportando Bugs
+## Code of Conduct
 
-### Antes de Reportar
+- Be respectful and professional
+- Accept constructive feedback
+- Focus on what is best for the community
+- Show empathy with other members
 
-1. Verifique se o bug já foi reportado nas [Issues](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/issues)
-2. Teste na versão mais recente
-3. Colete informações: logs, versão do Go, sistema operacional
+---
 
-### Template de Bug Report
+## Reporting Bugs
 
+### Before Reporting
+
+1. Check if the bug has already been reported in [Issues](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/issues)
+2. Test on the latest version
+3. Collect information: logs, Go version, operating system
+
+### Bug Report Template
 ```markdown
 **Descrição do Bug**
 Descrição clara e concisa do bug.
@@ -72,13 +71,11 @@ Se aplicável, adicione screenshots ou logs.
 **Informações Adicionais**
 Qualquer outro contexto sobre o problema.
 ```
-
 ---
 
-## Sugerindo Features
+## Suggesting Features
 
-### Template de Feature Request
-
+### Feature Request Template
 ```markdown
 **Descrição da Feature**
 Descrição clara da feature proposta.
@@ -95,33 +92,31 @@ Outras abordagens que você considerou?
 **Informações Adicionais**
 Mockups, exemplos, referências, etc.
 ```
-
 ---
 
 ## Pull Requests
 
-### Processo
+### Process
 
-1. **Fork** o repositório
-2. **Clone** seu fork: `git clone https://git.evochat.com/SEU-USUARIO/converso-whatsapp-api-go.git`
-3. **Crie branch**: `git checkout -b feature/minha-feature`
-4. **Desenvolva** e **commit** suas mudanças
-5. **Push**: `git push origin feature/minha-feature`
-6. **Abra PR** no repositório original
+1. **Fork** the repository
+2. **Clone** your fork: `git clone https://git.evochat.com/SEU-USUARIO/converso-whatsapp-api-go.git`
+3. **Create branch**: `git checkout -b feature/my-feature`
+4. **Develop** and **commit** your changes
+5. **Push**: `git push origin feature/my-feature`
+6. **Open PR** in the original repository
 
-### Checklist do PR
+### PR Checklist
 
-- [ ] Código segue os padrões do projeto
-- [ ] Código foi formatado (`make fmt`)
-- [ ] Lint passou sem erros (`make lint`)
-- [ ] Documentação foi atualizada (se necessário)
-- [ ] Swagger foi atualizado (`make swagger`) se alterou endpoints
-- [ ] Commit messages são descritivas
+- [ ] Code follows project standards
+- [ ] Code has been formatted (`make fmt`)
+- [ ] Lint passed without errors (`make lint`)
+- [ ] Documentation has been updated (if necessary)
+- [ ] Swagger was updated (`make swagger`) if endpoints changed
+- [ ] Commit messages are descriptive
 
-### Padrão de Commit
+### Commit Pattern
 
 Use [Conventional Commits](https://www.conventionalcommits.org/):
-
 ```bash
 # Feature
 git commit -m "feat: adiciona suporte para envio de áudio"
@@ -129,21 +124,19 @@ git commit -m "feat: adiciona suporte para envio de áudio"
 # Bug fix
 git commit -m "fix: corrige erro ao deletar instância"
 
-# Documentação
+# Documentation
 git commit -m "docs: atualiza guia de instalação"
 
-# Refatoração
+# Refactoring
 git commit -m "refactor: simplifica lógica de conexão"
 
-# Chore (manutenção)
+# Cry (maintenance)
 git commit -m "chore: atualiza dependências"
 
 # Performance
 git commit -m "perf: otimiza query de listagem de mensagens"
 ```
-
-### Mensagens de Commit Detalhadas
-
+### Detailed Commit Messages
 ```bash
 git commit -m "feat: adiciona endpoint de busca de mensagens
 
@@ -154,36 +147,30 @@ git commit -m "feat: adiciona endpoint de busca de mensagens
 
 Closes #42"
 ```
-
 ---
 
-## Padrões de Código
+## CodeStandards
 
 ### Go Formatting
-
 ```bash
-# Sempre formate antes de commit
+# Always format before committing
 make fmt
 
-# Ou manualmente
+# Or manually
 go fmt ./...
 goimports -w .
 ```
-
 ### Linting
-
 ```bash
-# Execute lint
+# Run line
 make lint
 
-# Corrige automaticamente quando possível
+# Automatically corrects when possible
 golangci-lint run --fix
 ```
+### Code Structure
 
-### Estrutura de Código
-
-Siga o padrão **Handler → Service → Repository**:
-
+Follow the **Handler → Service → Repository** pattern:
 ```go
 // pkg/mymodule/handler.go
 package mymodule
@@ -193,9 +180,9 @@ type MyHandler struct {
 }
 
 func (h *MyHandler) Create(c *gin.Context) {
-    // Valida input
-    // Chama service
-    // Retorna response
+    // Validate input
+    // Call service
+    // Return reply
 }
 
 // pkg/mymodule/service.go
@@ -208,8 +195,8 @@ type myService struct {
 }
 
 func (s *myService) Create(dto CreateDTO) (*Model, error) {
-    // Lógica de negócio
-    // Chama repository
+    // Business logic
+    // Call repository
     return model, nil
 }
 
@@ -226,20 +213,18 @@ func (r *myRepository) Save(model *Model) error {
     return r.db.Create(model).Error
 }
 ```
+### Swagger Documentation
 
-### Documentação Swagger
-
-Sempre documente endpoints públicos:
-
+Always document public endpoints:
 ```go
-// GetInstance retorna uma instância por ID.
+// GetInstance returns one instance per ID.
 // 
-// @Summary Buscar instância
-// @Description Retorna detalhes de uma instância WhatsApp
+// @Summary Fetch instance
+// @Description Returns details of a WhatsApp instance
 // @Tags instance
 // @Accept json
 // @Produce json
-// @Param instanceName path string true "Nome da instância"
+// @Param instanceName path string true "Instance name"
 // @Success 200 {object} Instance
 // @Failure 404 {object} ErrorResponse
 // @Security ApiKeyAuth
@@ -248,50 +233,49 @@ func (h *InstanceHandler) GetInstance(c *gin.Context) {
     // ...
 }
 ```
+---
+
+## Review Process
+
+### What Reviewers Evaluate
+
+- ✅ **Functionality**: Does the code do what it should?
+- ✅ **Quality**: Clean, readable and maintainable code?
+- ✅ **Performance**: Are there performance issues?
+- ✅ **Security**: Are there vulnerabilities?
+- ✅ **Tests**: Is there adequate coverage? (when tests exist)
+- ✅ **Documentation**: Is it updated?
+
+### Expected Timeline
+
+- **First review**: 1-3 business days
+- **Subsequent revisions**: 1-2 business days
+- **Merge**: After approval of 1+ maintainer
+
+### Responding to Feedback
+
+- Be receptive to suggestions
+- Ask questions if you don't understand
+- Update code as per feedback
+- Force push (`git push -f`) is OK during review
+
+### After Merge
+
+- Delete your branch: `git branch -d feature/minha-feature`
+- Update your fork: `git pull upstream main`
 
 ---
 
-## Processo de Review
-
-### O que os Reviewers Avaliam
-
-- ✅ **Funcionalidade**: O código faz o que deveria?
-- ✅ **Qualidade**: Código limpo, legível e manutenível?
-- ✅ **Performance**: Há problemas de performance?
-- ✅ **Segurança**: Há vulnerabilidades?
-- ✅ **Testes**: Há cobertura adequada? (quando testes existirem)
-- ✅ **Documentação**: Está atualizada?
-
-### Timeline Esperado
-
-- **Primeira revisão**: 1-3 dias úteis
-- **Revisões subsequentes**: 1-2 dias úteis
-- **Merge**: Após aprovação de 1+ mantainer
-
-### Respondendo a Feedbacks
-
-- Seja receptivo a sugestões
-- Faça perguntas se não entender
-- Atualize o código conforme feedback
-- Force push (`git push -f`) é OK durante review
-
-### Após o Merge
-
-- Delete sua branch: `git branch -d feature/minha-feature`
-- Atualize seu fork: `git pull upstream main`
-
----
-
-## Recursos Úteis
+## Useful Resources
 
 - **Issues**: https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/issues
 - **Pull Requests**: https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/merge_requests
-- **Documentação**: https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/-/wikis
+- **Documentation**: https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/-/wikis
 - **Go Style Guide**: https://google.github.io/styleguide/go/
 - **Effective Go**: https://go.dev/doc/effective_go
 
 ---
 
-**Obrigado por contribuir!** 🎉
+**Thank you for contributing!** 🎉
 
-**Mantido por**: Equipe EvoAI Services
+**Maintained by**: EvoAI Services Team

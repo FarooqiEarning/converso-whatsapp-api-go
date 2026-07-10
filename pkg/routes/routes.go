@@ -66,7 +66,7 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 	// Routes for the React manager (no authentication)
 	eng.Static("/assets", "./manager/dist/assets")
 
-	// Ajuste nas rotas do manager para suportar client-side routing do React
+	// Adjustment of manager routes to support React client-side routing
 	eng.GET("/manager/*any", func(c *gin.Context) {
 		c.File("manager/dist/index.html")
 	})
@@ -236,7 +236,7 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 		}
 	}
 
-	// NOVO: Rotas de Enquetes (Polls)
+	// NEW: Poll Routes (Polls)
 	routes = eng.Group("/polls")
 	{
 		routes.Use(r.authMiddleware.Auth)

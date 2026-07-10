@@ -1,21 +1,21 @@
-# API de Mensagens Interativas
+# Interactive Messaging API
 
-Documentação completa dos endpoints para enviar mensagens interativas no WhatsApp: botões, listas e carrosséis. Todos os endpoints são compatíveis com **Android**, **iOS (iPhone)** e **WhatsApp Web/Desktop**.
+Complete documentation of endpoints for sending interactive messages on WhatsApp: buttons, lists and carousels. All endpoints are compatible with **Android**, **iOS (iPhone)** and **WhatsApp Web/Desktop**.
 
-## 📋 Índice
+## 📋 Index
 
-- [Enviar Botões](#enviar-botões)
-- [Enviar Lista](#enviar-lista)
-- [Enviar Carrossel](#enviar-carrossel)
-- [Evento ButtonClick (Rastreio)](#evento-buttonclick)
-- [Tipos de Botões](#tipos-de-botões)
-- [Notas de Compatibilidade](#notas-de-compatibilidade)
+- [Send Buttons](#send-buttons)
+- [Send List](#send-list)
+- [Send Carousel](#send-carousel)
+- [ButtonClick Event (Tracking)](#evento-buttonclick)
+- [Types of Buttons](#types-of-buttons)
+- [Compatibility Notes](#compatibility-notes)
 
 ---
 
-## Enviar Botões
+## Send Buttons
 
-Envia uma mensagem com botões interativos. Suporta botões de resposta rápida (reply), URL, ligação (call), cópia (copy) e PIX.
+Send a message with interactive buttons. Supports quick response (reply), URL, call, copy (copy) and PIX buttons.
 
 **Endpoint**: `POST /send/button`
 
@@ -24,7 +24,6 @@ Envia uma mensagem com botões interativos. Suporta botões de resposta rápida 
 Content-Type: application/json
 apikey: SUA-CHAVE-API
 ```
-
 **Body**:
 ```json
 {
@@ -45,23 +44,22 @@ apikey: SUA-CHAVE-API
   }
 }
 ```
+**Parameters**:
 
-**Parâmetros**:
-
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| `number` | string | ✅ Sim | Número do destinatário (formato: DDI + DDD + número) |
-| `description` | string | ✅ Sim | Texto do corpo da mensagem |
-| `buttons` | array | ✅ Sim | Array de botões (ver [Tipos de Botões](#tipos-de-botões)) |
-| `title` | string | ❌ Não | Título exibido em negrito acima do corpo |
-| `footer` | string | ❌ Não | Texto pequeno no rodapé. **Não enviar vazio** |
-| `delay` | int32 | ❌ Não | Delay em milissegundos antes de enviar |
-| `mentionedJid` | string | ❌ Não | JID do usuário a mencionar |
-| `mentionAll` | bool | ❌ Não | Mencionar todos os participantes (apenas grupos) |
-| `formatJid` | bool | ❌ Não | Formatar número automaticamente (padrão: true) |
-| `quoted` | object | ❌ Não | Mensagem a ser citada |
+| `number` | string | ✅ Yes | Recipient number (format: DDI + DDD + number) |
+| `description` | string | ✅ Yes | Message body text |
+| `buttons` | array | ✅ Yes | Button array (see [Types of Buttons](#types-of-buttons)) |
+| `title` | string | ❌ No | Title displayed in bold above the body |
+| `footer` | string | ❌ No | Small text in the footer. **Do not send empty** |
+| `delay` | int32 | ❌ No | Delay in milliseconds before sending |
+| `mentionedJid` | string | ❌ No | User JID to mention |
+| `mentionAll` | bool | ❌ No | Mention all participants (groups only) |
+| `formatJid` | bool | ❌ No | Automatically format number (default: true) |
+| `quoted` | object | ❌ No | Message to be quoted |
 
-**Resposta de Sucesso (200)**:
+**Successful Response (200)**:
 ```json
 {
   "message": "success",
@@ -75,18 +73,15 @@ apikey: SUA-CHAVE-API
   }
 }
 ```
-
-**Resposta de Erro (400)**:
+**Error Response (400)**:
 ```json
 {
   "error": "phone number is required"
 }
 ```
+### Example 1: Quick Reply Buttons
 
-### Exemplo 1: Botões Quick Reply
-
-Máximo 3 botões. Não pode misturar com outros tipos.
-
+Maximum 3 buttons. Cannot mix with other types.
 ```bash
 curl -X POST http://localhost:4000/send/button \
   -H "Content-Type: application/json" \
@@ -103,11 +98,9 @@ curl -X POST http://localhost:4000/send/button \
     ]
   }'
 ```
+### Example 2: Mixed Buttons (URL + Call + Copy)
 
-### Exemplo 2: Botões Mistos (URL + Call + Copy)
-
-Podem ser combinados entre si livremente.
-
+They can be freely combined with each other.
 ```bash
 curl -X POST http://localhost:4000/send/button \
   -H "Content-Type: application/json" \
@@ -124,11 +117,9 @@ curl -X POST http://localhost:4000/send/button \
     ]
   }'
 ```
+### Example 3: PIX button
 
-### Exemplo 3: Botão PIX
-
-Deve ser enviado **sozinho**, sem outros botões.
-
+Must be sent **alone**, without other buttons.
 ```bash
 curl -X POST http://localhost:4000/send/button \
   -H "Content-Type: application/json" \
@@ -148,12 +139,11 @@ curl -X POST http://localhost:4000/send/button \
     ]
   }'
 ```
-
 ---
 
-## Enviar Lista
+##SendList
 
-Envia uma mensagem com lista de opções organizadas em seções. O usuário toca no botão para abrir a lista e seleciona uma opção.
+Sends a message with a list of options organized into sections. The user taps the button to open the list and selects an option.
 
 **Endpoint**: `POST /send/list`
 
@@ -162,7 +152,6 @@ Envia uma mensagem com lista de opções organizadas em seções. O usuário toc
 Content-Type: application/json
 apikey: SUA-CHAVE-API
 ```
-
 **Body**:
 ```json
 {
@@ -189,39 +178,38 @@ apikey: SUA-CHAVE-API
   }
 }
 ```
+**Parameters**:
 
-**Parâmetros**:
-
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| `number` | string | ✅ Sim | Número do destinatário |
-| `description` | string | ✅ Sim | Texto do corpo da mensagem |
-| `sections` | array | ✅ Sim | Array de seções contendo rows |
-| `buttonText` | string | ❌ Não | Texto do botão que abre a lista (padrão: "Ver Menu") |
-| `title` | string | ❌ Não | Título em negrito no topo |
-| `footerText` | string | ❌ Não | Texto do rodapé |
-| `delay` | int32 | ❌ Não | Delay em milissegundos antes de enviar |
-| `mentionedJid` | string | ❌ Não | JID do usuário a mencionar |
-| `mentionAll` | bool | ❌ Não | Mencionar todos (apenas grupos) |
-| `formatJid` | bool | ❌ Não | Formatar número automaticamente |
-| `quoted` | object | ❌ Não | Mensagem a ser citada |
+| `number` | string | ✅ Yes | Recipient number |
+| `description` | string | ✅ Yes | Message body text |
+| `sections` | array | ✅ Yes | Array of sections containing rows |
+| `buttonText` | string | ❌ No | Text of the button that opens the list (default: "View Menu") |
+| `title` | string | ❌ No | Bold title at top |
+| `footerText` | string | ❌ No | Footer text |
+| `delay` | int32 | ❌ No | Delay in milliseconds before sending |
+| `mentionedJid` | string | ❌ No | User JID to mention |
+| `mentionAll` | bool | ❌ No | Mention all (groups only) |
+| `formatJid` | bool | ❌ No | Automatically format number |
+| `quoted` | object | ❌ No | Message to be quoted |
 
-**Parâmetros da Seção**:
+**Section Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| `title` | string | ✅ Sim | Nome da seção |
-| `rows` | array | ✅ Sim | Array de opções da seção |
+| `title` | string | ✅ Yes | Section name |
+| `rows` | array | ✅ Yes | Section Options Array |
 
-**Parâmetros da Row**:
+**Row Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| `title` | string | ✅ Sim | Texto da opção |
-| `description` | string | ❌ Não | Descrição da opção |
-| `rowId` | string | ✅ Sim | ID único para rastreio do clique |
+| `title` | string | ✅ Yes | Option text |
+| `description` | string | ❌ No | Option description |
+| `rowId` | string | ✅ Yes | Unique ID for click tracking |
 
-**Resposta de Sucesso (200)**:
+**Successful Response (200)**:
 ```json
 {
   "message": "success",
@@ -235,16 +223,13 @@ apikey: SUA-CHAVE-API
   }
 }
 ```
-
-**Resposta de Erro (400)**:
+**Error Response (400)**:
 ```json
 {
   "error": "sections are required"
 }
 ```
-
-### Exemplo 1: Cardápio Digital
-
+### Example 1: Digital Menu
 ```bash
 curl -X POST http://localhost:4000/send/list \
   -H "Content-Type: application/json" \
@@ -282,9 +267,7 @@ curl -X POST http://localhost:4000/send/list \
     ]
   }'
 ```
-
-### Exemplo 2: Menu de Serviços
-
+### Example 2: Services Menu
 ```bash
 curl -X POST http://localhost:4000/send/list \
   -H "Content-Type: application/json" \
@@ -305,12 +288,11 @@ curl -X POST http://localhost:4000/send/list \
     ]
   }'
 ```
-
 ---
 
-## Enviar Carrossel
+## Send Carousel
 
-Envia uma mensagem com cards deslizáveis (carrossel), cada um com imagem, texto, rodapé e botões. Ideal para catálogos de produtos, planos e portfólios.
+Send a message with swipeable cards (carousel), each with an image, text, footer and buttons. Ideal for product catalogs, plans and portfolios.
 
 **Endpoint**: `POST /send/carousel`
 
@@ -319,7 +301,6 @@ Envia uma mensagem com cards deslizáveis (carrossel), cada um com imagem, texto
 Content-Type: application/json
 apikey: SUA-CHAVE-API
 ```
-
 **Body**:
 ```json
 {
@@ -349,44 +330,43 @@ apikey: SUA-CHAVE-API
   }
 }
 ```
+**Parameters**:
 
-**Parâmetros**:
-
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| `number` | string | ✅ Sim | Número do destinatário |
-| `cards` | array | ✅ Sim | Array de cards (mínimo 2, máximo ~10) |
-| `body` | string | ❌ Não | Texto do corpo principal (acima dos cards) |
-| `footer` | string | ❌ Não | Rodapé principal |
-| `delay` | int32 | ❌ Não | Delay em milissegundos antes de enviar |
-| `formatJid` | bool | ❌ Não | Formatar número automaticamente |
-| `quoted` | object | ❌ Não | Mensagem a ser citada |
+| `number` | string | ✅ Yes | Recipient number |
+| `cards` | array | ✅ Yes | Card array (minimum 2, maximum ~10) |
+| `body` | string | ❌ No | Main body text (above cards) |
+| `footer` | string | ❌ No | Main footer |
+| `delay` | int32 | ❌ No | Delay in milliseconds before sending |
+| `formatJid` | bool | ❌ No | Automatically format number |
+| `quoted` | object | ❌ No | Message to be quoted |
 
-**Parâmetros do Card**:
+**Card Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| `header` | object | ✅ Sim | Cabeçalho do card (deve conter imagem) |
-| `header.title` | string | ❌ Não | Título do card |
-| `header.subtitle` | string | ❌ Não | Subtítulo do card |
-| `header.imageUrl` | string | ✅ Sim* | URL da imagem do card |
-| `header.videoUrl` | string | ❌ Não | URL de vídeo (alternativa à imagem) |
-| `body` | string | ✅ Sim | Texto do corpo do card |
-| `footer` | string | ❌ Não | Rodapé do card |
-| `buttons` | array | ❌ Não | Array de botões do card |
+| `header` | object | ✅ Yes | Card header (must contain image) |
+| `header.title` | string | ❌ No | Card title |
+| `header.subtitle` | string | ❌ No | Card subtitle |
+| `header.imageUrl` | string | ✅ Yes* | Card image URL |
+| `header.videoUrl` | string | ❌ No | Video URL (alternative to image) |
+| `body` | string | ✅ Yes | Card body text |
+| `footer` | string | ❌ No | Card footer |
+| `buttons` | array | ❌ No | Card button array |
 
-> ⚠️ **Importante**: Todos os cards **devem** ter imagem (`imageUrl`) para o carrossel renderizar corretamente em todos os dispositivos. As imagens recebem thumbnail JPEG automaticamente para carregamento instantâneo.
+> ⚠️ **Important**: All cards **must** have an image (`imageUrl`) for the carousel to render correctly on all devices. Images are automatically assigned JPEG thumbnails for instant loading.
 
-**Parâmetros do Botão do Card**:
+**Card Button Parameters**:
 
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| `type` | string | ❌ Não | Tipo do botão: `REPLY`, `URL`, `CALL`, `COPY` (padrão: `REPLY`) |
-| `displayText` | string | ✅ Sim | Texto visível do botão |
-| `id` | string | ✅ Sim* | ID para rastreio (reply) ou URL/telefone (url/call) |
-| `copyCode` | string | ✅ Sim* | Texto a copiar (apenas tipo `COPY`) |
+| `type` | string | ❌ No | Button type: `REPLY`, `URL`, `CALL`, `COPY` (default: `REPLY`) |
+| `displayText` | string | ✅ Yes | Visible button text |
+| `id` | string | ✅ Yes* | ID for tracking (reply) or URL/phone (url/call) |
+| `copyCode` | string | ✅ Yes* | Text to copy (`COPY` type only) |
 
-**Resposta de Sucesso (200)**:
+**Successful Response (200)**:
 ```json
 {
   "message": "success",
@@ -400,16 +380,13 @@ apikey: SUA-CHAVE-API
   }
 }
 ```
-
-**Resposta de Erro (400)**:
+**Error Response (400)**:
 ```json
 {
   "error": "cards are required (minimum 1)"
 }
 ```
-
-### Exemplo 1: Catálogo de Produtos
-
+### Example 1: Product Catalog
 ```bash
 curl -X POST http://localhost:4000/send/carousel \
   -H "Content-Type: application/json" \
@@ -458,9 +435,7 @@ curl -X POST http://localhost:4000/send/carousel \
     ]
   }'
 ```
-
-### Exemplo 2: Planos de Serviço
-
+### Example 2: Service Plans
 ```bash
 curl -X POST http://localhost:4000/send/carousel \
   -H "Content-Type: application/json" \
@@ -505,26 +480,24 @@ curl -X POST http://localhost:4000/send/carousel \
     ]
   }'
 ```
-
 ---
 
-## Evento ButtonClick
+## ButtonClick Event
 
-Quando um usuário clica em um botão, seleciona um item de lista ou interage com um card de carrossel, a API dispara o evento `ButtonClick` para todos os canais configurados na instância.
+When a user clicks a button, selects a list item, or interacts with a carousel card, the API fires the `ButtonClick` event for all channels configured in the instance.
 
-### Canais de Disparo
+### Trigger Channels
 
-- **Webhook** - Callback HTTP para URL configurada
-- **WebSocket** - Evento em tempo real
-- **RabbitMQ** - Mensagem na fila
-- **NATS** - Mensagem no tópico
+- **Webhook** - HTTP callback to configured URL
+- **WebSocket** - Real-time event
+- **RabbitMQ** - Message queued
+- **NATS** - Message in topic
 
-### Requisito
+###Requirements
 
-A instância deve ter o evento `BUTTON_CLICK` ou `MESSAGE` habilitado na configuração de events.
+The instance must have the `BUTTON_CLICK` or `MESSAGE` event enabled in the events configuration.
 
-### Payload do Evento
-
+### Event Payload
 ```json
 {
   "event": "ButtonClick",
@@ -546,33 +519,31 @@ A instância deve ter o evento `BUTTON_CLICK` ou `MESSAGE` habilitado na configu
   "instanceName": "nome_da_instancia"
 }
 ```
+### Event Fields
 
-### Campos do Evento
-
-| Campo | Tipo | Descrição |
+| Field | Type | Description |
 |-------|------|-----------|
-| `buttonId` | string | ID do botão/row clicado (conforme definido no envio) |
-| `buttonText` | string | Texto exibido no botão/row |
-| `type` | string | Tipo de resposta (ver tabela abaixo) |
-| `phone` | string | Número do usuário que clicou |
-| `jid` | string | JID completo do usuário |
-| `pushName` | string | Nome do contato no WhatsApp |
-| `messageId` | string | ID da mensagem de resposta |
-| `chat` | string | JID do chat |
-| `fromMe` | bool | Se a mensagem é própria |
-| `timestamp` | int64 | Timestamp Unix do clique |
+| `buttonId` | string | ID of button/row clicked (as defined in submission) |
+| `buttonText` | string | Text displayed on button/row |
+| `type` | string | Type of response (see table below) |
+| `phone` | string | Number of users who clicked |
+| `jid` | string | User's full JID |
+| `pushName` | string | Contact name on WhatsApp |
+| `messageId` | string | Response Message ID |
+| `chat` | string | JID Chat |
+| `fromMe` | bool | If the message is proper |
+| `timestamp` | int64 | Click Unix timestamp |
 
-### Tipos de Resposta
+### Response Types
 
-| Valor de `type` | Origem |
+| Value of `type` | Origin |
 |-----------------|--------|
-| `native_flow_response` | Clique em botão enviado via `/send/button` ou `/send/carousel` |
-| `list_response` | Seleção de item em lista enviada via `/send/list` |
-| `buttons_response` | Resposta a botões legados (ButtonsMessage) |
-| `template_button_reply` | Resposta a template buttons |
+| `native_flow_response` | Click on button sent via `/send/button` or `/send/carousel` |
+| `list_response` | Selection of item in list sent via `/send/list` |
+| `buttons_response` | Response to legacy buttons (ButtonsMessage) |
+| `template_button_reply` | Response to template buttons |
 
-### Exemplo: Botão Reply Clicado
-
+### Example: Reply Button Clicked
 ```json
 {
   "event": "ButtonClick",
@@ -593,9 +564,7 @@ A instância deve ter o evento `BUTTON_CLICK` ou `MESSAGE` habilitado na configu
   "instanceName": "minha_instancia"
 }
 ```
-
-### Exemplo: Item de Lista Selecionado
-
+### Example: Selected List Item
 ```json
 {
   "event": "ButtonClick",
@@ -616,9 +585,7 @@ A instância deve ter o evento `BUTTON_CLICK` ou `MESSAGE` habilitado na configu
   "instanceName": "minha_instancia"
 }
 ```
-
-### Exemplo: Botão de Carrossel Clicado
-
+### Example: Carousel Button Clicked
 ```json
 {
   "event": "ButtonClick",
@@ -639,52 +606,47 @@ A instância deve ter o evento `BUTTON_CLICK` ou `MESSAGE` habilitado na configu
   "instanceName": "minha_instancia"
 }
 ```
-
 ---
 
-## Tipos de Botões
+## Types of Buttons
 
-### Resumo por Endpoint
+### Summary by Endpoint
 
-| Tipo | SendButton | SendCarousel | Campo obrigatório |
+| Type | SendButton | SendCarousel | Mandatory field |
 |------|-----------|-------------|-------------------|
-| Reply | `"reply"` | `"REPLY"` (padrão) | `displayText`, `id` |
-| URL | `"url"` | `"URL"` | `displayText`, `url` ou `id` |
-| Call | `"call"` | `"CALL"` | `displayText`, `phoneNumber` ou `id` |
+| Reply | `"reply"` | `"REPLY"` (default) | `displayText`, `id` |
+| URL | `"url"` | `"URL"` | `displayText`, `url` or `id` |
+| Call | `"call"` | `"CALL"` | `displayText`, `phoneNumber` or `id` |
 | Copy | `"copy"` | `"COPY"` | `displayText`, `copyCode` |
 | PIX | `"pix"` | N/A | `currency`, `name`, `keyType`, `key` |
 
-### Regras de Combinação
+### Combination Rules
 
-- **Reply**: Máximo 3 botões. **Não** pode misturar com outros tipos no mesmo envio.
-- **PIX**: Deve ser enviado **sozinho**, sem outros botões.
-- **URL / Call / Copy**: Podem ser combinados livremente entre si.
-- **Carrossel**: Todos os tipos (exceto PIX) podem ser combinados no mesmo card.
-- **Lista**: Não possui botões nos items. Usa `rowId` para rastreio.
+- **Reply**: Maximum 3 buttons. **No** you can mix with other types in the same shipment.
+- **PIX**: Must be sent **alone**, without other buttons.
+- **URL / Call / Copy**: Can be freely combined with each other.
+- **Carousel**: All types (except PIX) can be combined on the same card.
+- **List**: There are no buttons on the items. Uses `rowId` for tracking.
 
-### Estrutura de Cada Tipo
+### Structure of Each Type
 
-**Reply** (Resposta Rápida):
+**Reply** (Quick Response):
 ```json
 {"type": "reply", "displayText": "Suporte", "id": "btn_suporte"}
 ```
-
-**URL** (Abre Link):
+**URL** (Opens Link):
 ```json
 {"type": "url", "displayText": "Acessar Site", "url": "https://empresa.com"}
 ```
-
-**Call** (Ligação):
+**Call**:
 ```json
 {"type": "call", "displayText": "Ligar Agora", "phoneNumber": "+5511999999999"}
 ```
-
-**Copy** (Copiar Texto):
+**Copy** (Copy Text):
 ```json
 {"type": "copy", "displayText": "Copiar Código", "copyCode": "DESCONTO20"}
 ```
-
-**PIX** (Pagamento):
+**PIX** (Payment):
 ```json
 {
   "type": "pix",
@@ -694,31 +656,30 @@ A instância deve ter o evento `BUTTON_CLICK` ou `MESSAGE` habilitado na configu
   "key": "12345678901"
 }
 ```
-
 ---
 
-## Notas de Compatibilidade
+## Compatibility Notes
 
-### Regras para Funcionamento em Todos os Dispositivos
+### Rules for Operation on All Devices
 
-| Regra | Detalhe |
-|-------|---------|
-| Footer vazio | **Não** envie campo `footer` vazio. Omita o campo ou preencha com texto |
-| Imagens no carrossel | **Todos** os cards devem ter `imageUrl` para renderizar corretamente |
-| Mínimo de cards | Carrossel requer no **mínimo 2 cards** |
-| Thumbnails | Gerados automaticamente pela API (72px JPEG) para carregamento instantâneo |
-| Formato do número | DDI + DDD + número, sem caracteres especiais (`5511999999999`) |
-| Grupos | Use o JID do grupo (ex: `120363XXXXX@g.us`) |
-| Mensagem quoted | Adicione `"quoted": {"messageId": "ID"}` ao payload |
+| Rule | Details |
+|-------|--------|
+| Empty footer | **Do not** send empty `footer` field. Omit the field or fill in text |
+| Images in the carousel | **All** cards must have `imageUrl` to render correctly |
+| Minimum cards | Carousel requires **minimum 2 cards** |
+| Thumbnails | Automatically generated by API (72px JPEG) for instant loading |
+| Number format | DDI + DDD + number, without special characters (`5511999999999`) |
+| Groups | Use the group JID (e.g. `120363XXXXX@g.us`) |
+| Message quoted | Add `"quoted": {"messageId": "ID"}` to the payload |
 
-### Compatibilidade Testada
+### Compatibility Tested
 
-| Tipo de Mensagem | Android | iOS (iPhone) | WhatsApp Web |
+| Message Type | Android | iOS (iPhone) | WhatsApp Web |
 |------------------|---------|--------------|--------------|
-| Botões (reply) | ✅ | ✅ | ✅ |
-| Botões (url) | ✅ | ✅ | ✅ |
-| Botões (call) | ✅ | ✅ | ✅ |
-| Botões (copy) | ✅ | ✅ | ✅ |
-| Botões (pix) | ✅ | ✅ | ✅ |
-| Lista | ✅ | ✅ | ✅ |
-| Carrossel | ✅ | ✅ | ✅ |
+| Buttons (reply) | ✅ | ✅ | ✅ |
+| Buttons (url) | ✅ | ✅ | ✅ |
+| Buttons (call) | ✅ | ✅ | ✅ |
+| Buttons (copy) | ✅ | ✅ | ✅ |
+| Buttons (pix) | ✅ | ✅ | ✅ |
+| List | ✅ | ✅ | ✅ |
+| Carousel | ✅ | ✅ | ✅ |

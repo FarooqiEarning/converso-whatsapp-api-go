@@ -27,13 +27,13 @@ func NewPollHandler(pollService poll_service.PollService, loggerWrapper *logger_
 	}
 }
 
-// GetPollResults retorna os resultados de uma enquete
+// GetPollResults returns the results of a poll
 // @Summary Get poll results
 // @Description Returns all votes of a specific poll
 // @Tags Polls
 // @Accept json
 // @Produce json
-// @Param pollMessageId path string true "ID da mensagem da enquete"
+// @Param pollMessageId path string true "Poll Message ID"
 // @Success 200 {object} poll_model.PollResults
 // @Failure 400 {object} gin.H
 // @Failure 404 {object} gin.H
@@ -52,7 +52,7 @@ func (h *PollHandler) GetPollResults(c *gin.Context) {
 		return
 	}
 
-	// Converter para struct Instance
+	// Convert to struct Instance
 	type Instance struct {
 		Id string `json:"id"`
 	}
@@ -79,7 +79,7 @@ func (h *PollHandler) GetPollResults(c *gin.Context) {
 
 	h.loggerWrapper.GetLogger("poll-handler").LogInfo("[POLL] Fetching results for poll %s (instance: %s)", pollMessageID, instanceID)
 
-	// Buscar resultados do banco
+	// Search bank results
 	results, err := h.pollService.GetPollResults(c.Request.Context(), pollMessageID, instanceID)
 	if err != nil {
 		h.loggerWrapper.GetLogger("poll-handler").LogError("[POLL] Error fetching results: %v", err)

@@ -170,7 +170,7 @@ func (u *userService) GetUser(data *CheckUserStruct, instance *instance_model.In
 	uc.Users = make(map[types.JID]UserInfo)
 
 	for jid, whatsmeowInfo := range resp {
-		// Consultar LID Store para obter LID associado ao JID
+		// Consult LID Store to obtain LID associated with JID
 		var lidStr *string
 		if client.Store.LIDs != nil {
 			if lid, err := client.Store.LIDs.GetLIDForPN(context.TODO(), jid); err == nil && !lid.IsEmpty() {
@@ -179,7 +179,7 @@ func (u *userService) GetUser(data *CheckUserStruct, instance *instance_model.In
 			}
 		}
 
-		// Converter para nossa estrutura UserInfo que inclui LID
+		// Convert to our UserInfo structure that includes LID
 		info := UserInfo{
 			VerifiedName: whatsmeowInfo.VerifiedName,
 			Status:       whatsmeowInfo.Status,
@@ -242,7 +242,7 @@ func (u *userService) performCheckUser(client *whatsmeow.Client, numbers []strin
 	shouldRetry := false
 
 	for _, item := range resp {
-		// Consultar LID Store para obter LID associado ao JID
+		// Consult LID Store to obtain LID associated with JID
 		var lidStr *string
 		if client.Store.LIDs != nil {
 			if lid, err := client.Store.LIDs.GetLIDForPN(context.TODO(), item.JID); err == nil && !lid.IsEmpty() {

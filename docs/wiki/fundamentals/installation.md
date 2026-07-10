@@ -1,71 +1,66 @@
-# Guia de Instalação
+# Installation Guide
 
-Métodos de instalação do Converso Whatsapp Api GO para diferentes ambientes.
+Converso Whatsapp Api GO installation methods for different environments.
 
-## Índice
+## Index
 
-- [Requisitos](#requisitos)
-- [Instalação com Docker (Recomendado)](#instalação-com-docker-recomendado)
-- [Instalação Local](#instalação-local)
-- [Instalação com Docker Swarm](#instalação-com-docker-swarm)
-- [Stack Completa](#stack-completa)
-- [Verificação](#verificação)
-- [Solução de Problemas](#solução-de-problemas)
+- [Requirements](#requirements)
+- [Installation with Docker (Recommended)](#installation-with-docker-recommended)
+- [Local Installation](#local-installation)
+- [Installation with Docker Swarm](#installation-with-docker-swarm)
+- [Full Stack](#complete-stack)
+- [Verification](#verification)
+- [Troubleshooting](#troubleshooting)
 
 ---
 
-## Requisitos
+## Requirements
 
-### Docker (Recomendado)
+### Docker (Recommended)
 
 - Docker 20.10+
 - Docker Compose 2.0+
-- PostgreSQL 12+ (containerizado)
-- Mínimo 1GB RAM
-- Mínimo 2GB disco
+- PostgreSQL 12+ (containerized)
+- Minimum 1GB RAM
+- Minimum 2GB disk
 
-### Instalação Local
+### Local Installation
 
-- Go 1.24+
+-Go 1.24+
 - PostgreSQL 12+
 - Git
-- Mínimo 1GB RAM
-- Mínimo 2GB disco
+- Minimum 1GB RAM
+- Minimum 2GB disk
 
-### Opcionais
+### Options
 
-- RabbitMQ - Sistema de filas
-- NATS - Mensageria distribuída
+- RabbitMQ - Queuing system
+- NATS - Distributed messaging
 - MinIO - Storage S3-compatible
 
 ---
 
-## Instalação com Docker (Recomendado)
+## Installation with Docker (Recommended)
 
-Método mais simples e adequado para produção.
+Simplest and most suitable method for production.
 
-### 1. Obter Arquivos
+### 1. Get Files
 
-**Opção A: Clonar repositório**
-
+**Option A: Clone repository**
 ```bash
 git clone https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go.git
 cd converso-whatsapp-api-go
 ```
-
-**Opção B: Download direto**
-
+**Option B: Direct Download**
 ```bash
 mkdir converso-whatsapp-api-go-deploy && cd converso-whatsapp-api-go-deploy
 
 curl -o docker-compose.yml https://raw.githubusercontent.com/FarooqiEarning/converso-whatsapp-api-go/main/docker/examples/docker-compose.yml
 curl -o init-db.sql https://raw.githubusercontent.com/FarooqiEarning/converso-whatsapp-api-go/main/docker/examples/init-db.sql
 ```
+### 2. Configure API Key
 
-### 2. Configurar API Key
-
-Gere uma chave segura:
-
+Generate a secure key:
 ```bash
 # Linux/Mac
 uuidgen
@@ -73,44 +68,35 @@ uuidgen
 # Python
 python3 -c "import uuid; print(uuid.uuid4())"
 
-# Resultado exemplo: df16caad-d0d2-41b2-bec5-75b90048a0db
+# Example result: df16caad-d0d2-41b2-bec5-75b90048a0db
 ```
-
-Edite `docker-compose.yml`:
-
+Edit `docker-compose.yml`:
 ```bash
 nano docker-compose.yml
 ```
-
-Localize e substitua:
+Find and replace:
 ```yaml
 GLOBAL_API_KEY: "SUA-CHAVE-API-SEGURA-AQUI"
 ```
-
-Por:
+By:
 ```yaml
 GLOBAL_API_KEY: "df16caad-d0d2-41b2-bec5-75b90048a0db"
 ```
-
-### 3. Iniciar Serviços
-
+### 3. Start Services
 ```bash
 docker-compose up -d
 ```
+Wait ~30 seconds for complete initialization.
 
-Aguarde ~30 segundos para inicialização completa.
-
-### 4. Verificar Logs
-
+### 4. Check Logs
 ```bash
-# Converso Whatsapp Api GO
+# Converso WhatsApp API GO
 docker-compose logs -f converso-whatsapp-api-go
 
 # PostgreSQL
 docker-compose logs -f postgres
 ```
-
-### 5. Acessar Aplicação
+### 5. Access Application
 
 - **API**: http://localhost:4000
 - **Swagger**: http://localhost:4000/swagger/index.html
@@ -118,29 +104,26 @@ docker-compose logs -f postgres
 
 ---
 
-## Instalação Local
+## Local Installation
 
-Para ambientes de development.
+For development environments.
 
-### 1. Instalar PostgreSQL
+### 1. Install PostgreSQL
 
 **Ubuntu/Debian:**
 ```bash
 sudo apt-get update
 sudo apt-get install postgresql postgresql-contrib
 ```
-
 **macOS:**
 ```bash
 brew install postgresql@15
 brew services start postgresql@15
 ```
-
 **Windows:**  
 Download: https://www.postgresql.org/download/windows/
 
-### 2. Configurar Banco de Dados
-
+### 2. Configure Database
 ```bash
 sudo -u postgres psql
 ```
@@ -150,43 +133,33 @@ CREATE DATABASE evogo_auth;
 CREATE DATABASE evogo_users;
 \q
 ```
-
-### 3. Instalar Go
+### 3. Install Go
 
 Download: https://go.dev/dl/
 
-Verificar:
+Check:
 ```bash
 go version
 ```
-
-### 4. Clonar Repositório
-
+### 4. Clone Repository
 ```bash
 git clone https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go.git
 cd converso-whatsapp-api-go
 ```
-
-### 5. Instalar Dependências
-
+### 5. Install Dependencies
 ```bash
 go mod download
 ```
-
-Ou:
+Or:
 ```bash
 make deps
 ```
-
-### 6. Configurar Ambiente
-
+### 6. Configure Environment
 ```bash
 cp .env.example .env
 nano .env
 ```
-
-Configuração mínima:
-
+Minimum configuration:
 ```env
 SERVER_PORT=4000
 GLOBAL_API_KEY=sua-chave-gerada
@@ -201,77 +174,62 @@ CONNECT_ON_STARTUP=false
 WEBHOOK_FILES=true
 OS_NAME=Linux
 ```
+### 7. Execute
 
-### 7. Executar
-
-**Modo development:**
+**Development mode:**
 ```bash
 make dev
 ```
-
-Ou:
+Or:
 ```bash
 go run cmd/converso-whatsapp-api-go/main.go -dev
 ```
-
-**Build produção:**
+**Build production:**
 ```bash
 make build-local
 ./build/converso-whatsapp-api-go
 ```
-
 ---
 
-## Instalação com Docker Swarm
+## Installation with Docker Swarm
 
-Para ambientes com alta disponibilidade.
+For environments with high availability.
 
-### 1. Inicializar Swarm
-
+### 1. Initialize Swarm
 ```bash
 docker swarm init
 ```
-
-### 2. Criar Recursos
-
+### 2. Create Resources
 ```bash
 docker volume create converso-whatsapp-api_go_data
 docker volume create converso-whatsapp-api_go_logs
 docker network create --driver overlay network_public
 ```
-
-### 3. Configurar Stack
-
+### 3. Configure Stack
 ```bash
 cp docker/examples/docker-compose.swarm.yml ./docker-compose.swarm.yml
 nano docker-compose.swarm.yml
 ```
-
 Configure:
 - `GLOBAL_API_KEY`
 - `POSTGRES_AUTH_DB`
 - `POSTGRES_USERS_DB`
-- Labels Traefik (se aplicável)
+- Traefik Labels (if applicable)
 
 ### 4. Deploy
-
 ```bash
 docker stack deploy -c docker-compose.swarm.yml converso-whatsapp-api
 ```
-
-### 5. Verificar
-
+### 5. Check
 ```bash
 docker service ls
 docker service logs converso-whatsapp-api_converso-whatsapp-api_go -f
 ```
-
 ---
 
-## Stack Completa
+## Full Stack
 
-Incluindo RabbitMQ, MinIO e NATS.
-
+Including RabbitMQ, MinIO and NATS.
 ```bash
 curl -o docker-compose-full.yml https://raw.githubusercontent.com/FarooqiEarning/converso-whatsapp-api-go/main/docker/examples/docker-compose.full.yml
 
@@ -279,54 +237,49 @@ nano docker-compose-full.yml  # Configurar API Key
 
 docker-compose -f docker-compose-full.yml up -d
 ```
+**Services included:**
 
-**Serviços incluídos:**
-
-| Serviço | Porta | Função |
+| Service | Door | Function |
 |---------|-------|--------|
-| Converso Whatsapp Api GO | 4000 | API principal |
-| PostgreSQL | 5432 | Banco de dados |
-| RabbitMQ | 5672, 15672 | Filas de mensagens |
-| MinIO | 9000, 9001 | Storage de objetos |
-| NATS | 4222 | Mensageria (opcional) |
+| Converso WhatsApp API GO | 4000 | Main API |
+| PostgreSQL | 5432 | Database |
+| RabbitMQ | 5672, 15672 | Message queues |
+| MinIO | 9000, 9001 | Object storage |
+| NATS | 4222 | Messaging (optional) |
 
-**Acessos:**
+**Accesses:**
 
-- Converso Whatsapp Api GO: http://localhost:4000
+- Converso WhatsApp API GO: http://localhost:4000
 - Swagger: http://localhost:4000/swagger/index.html
 - RabbitMQ: http://localhost:15672 (admin/admin)
 - MinIO: http://localhost:9001 (minioadmin/minioadmin)
 
-**Configuração MinIO (primeira vez):**
+**MinIO configuration (first time):**
 
-1. Acesse http://localhost:9001
+1. Go to http://localhost:9001
 2. Login: minioadmin / minioadmin
 3. Create bucket: `converso-whatsapp-api-media`
-4. Configurar política de acesso
+4. Configure access policy
 
 ---
 
-## Verificação
+## Verification
 
 ### Health Check
-
 ```bash
 curl http://localhost:4000/server/ok
 ```
-
-Resposta esperada:
+Expected answer:
 ```json
 {
   "status": "ok"
 }
 ```
-
 ### Swagger UI
 
-Acesse: http://localhost:4000/swagger/index.html
+Visit: http://localhost:4000/swagger/index.html
 
-### Criar Instância de Teste
-
+### Create Test Instance
 ```bash
 curl -X POST http://localhost:4000/instance/create \
   -H "Content-Type: application/json" \
@@ -336,100 +289,88 @@ curl -X POST http://localhost:4000/instance/create \
     "token": "token-unico-para-esta-instancia"
   }'
 ```
+> **Note:** Use `GLOBAL_API_KEY` in the header and provide `name` + `token` in the body.
 
-> **Nota:** Use a `GLOBAL_API_KEY` no header e forneça `name` + `token` no body.
-
-### Verificar Logs
+### Check Logs
 
 **Docker:**
 ```bash
 docker-compose logs -f converso-whatsapp-api-go
 ```
-
-**Local:**
+**Location:**
 ```bash
 tail -f logs/converso-whatsapp-api-go.log
 ```
-
 ---
 
-## Solução de Problemas
+## Troubleshooting
 
 ### Connection Refused (PostgreSQL)
 
-**Diagnóstico:**
+**Diagnosis:**
 ```bash
 docker-compose ps postgres
-# Ou local:
+# Or location:
 sudo systemctl status postgresql
 ```
-
-**Verificar databases:**
+**Check databases:**
 ```bash
 docker-compose exec postgres psql -U postgres -c "\l"
 ```
+### Port in Use
 
-### Porta em Uso
-
-Alterar porta no `docker-compose.yml`:
+Change port in `docker-compose.yml`:
 ```yaml
 ports:
   - "4001:4000"
 ```
+Access via: http://localhost:4001
 
-Acesso via: http://localhost:4001
+### Container Restarting
 
-### Container Reiniciando
-
-**Ver logs:**
+**View logs:**
 ```bash
 docker-compose logs converso-whatsapp-api-go
 ```
+**Common causes:**
+- `GLOBAL_API_KEY` not defined
+- PostgreSQL not accessible
+- Incorrect credentials
 
-**Causas comuns:**
-- `GLOBAL_API_KEY` não definida
-- PostgreSQL não acessível
-- Credenciais incorretas
-
-### Permissões de Volume
-
+### Volume Permissions
 ```bash
 mkdir -p logs dbdata
 chmod 777 logs dbdata
 ```
-
-Ou usar bind mounts:
+Or use bind mounts:
 ```yaml
 volumes:
   - ./logs:/app/logs
   - ./dbdata:/app/dbdata
 ```
+### MinIO Bucket Does Not Exist
 
-### MinIO Bucket Não Existe
-
-1. Acessar console: http://localhost:9001
+1. Access console: http://localhost:9001
 2. Login: minioadmin / minioadmin
-3. Criar bucket: `converso-whatsapp-api-media`
+3. Create bucket: `converso-whatsapp-api-media`
 
-Ou via CLI:
+Or via CLI:
 ```bash
 docker-compose exec minio mc mb /data/converso-whatsapp-api-media
 ```
-
 ---
 
-## Comandos Úteis
+## Useful Commands
 
 ### Docker Compose
-
 ```bash
-# Iniciar
+# Start
 docker-compose up -d
 
-# Parar
+# To stop
 docker-compose stop
 
-# Reiniciar
+# Restart
 docker-compose restart
 
 # Status
@@ -438,47 +379,44 @@ docker-compose ps
 # Logs
 docker-compose logs -f
 
-# Remover
+# Remove
 docker-compose down
 
-# Atualizar
+# To update
 docker-compose pull
 docker-compose up -d
 ```
-
 ### Docker Swarm
-
 ```bash
-# Listar serviços
+# List services
 docker service ls
 
 # Logs
 docker service logs converso-whatsapp-api_converso-whatsapp-api_go -f
 
-# Escalar
+# Climb
 docker service scale converso-whatsapp-api_converso-whatsapp-api_go=3
 
-# Atualizar
+# To update
 docker service update --image evoapicloud/converso-whatsapp-api-go:latest converso-whatsapp-api_converso-whatsapp-api_go
 
-# Remover
+# Remove
 docker stack rm converso-whatsapp-api
 ```
+---
+
+## Next Steps
+
+- **[Configuration](./configuration.md)** - Environment variables
+- **[Quickstart](./quickstart.md)** - First instance
+- **[API Overview](../api-guides/api-overview.md)** - API Structure
+- **[Docker Deployment](../production-deploy/docker-deployment.md)** - Advanced deployment
 
 ---
 
-## Próximos Passos
+## Example Files
 
-- **[Configuração](./configuration.md)** - Variáveis de ambiente
-- **[Início Rápido](./quickstart.md)** - Primeira instância
-- **[API Overview](../api-guides/api-overview.md)** - Estrutura da API
-- **[Docker Deployment](../production-deploy/docker-deployment.md)** - Deploy avançado
-
----
-
-## Arquivos de Exemplo
-
-Disponíveis em `docker/examples/`:
+Available in `docker/examples/`:
 
 - [docker-compose.yml](../../../docker/examples/docker-compose.yml)
 - [docker-compose.swarm.yml](../../../docker/examples/docker-compose.swarm.yml)
@@ -488,4 +426,4 @@ Disponíveis em `docker/examples/`:
 
 ---
 
-**Documentação Converso Whatsapp Api GO v1.0**
+**Documentation Converso Whatsapp Api GO v1.0**

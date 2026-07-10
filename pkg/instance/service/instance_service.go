@@ -430,7 +430,7 @@ func (i instances) GetQr(instance *instance_model.Instance) (*QrcodeStruct, erro
 			return nil, fmt.Errorf("failed to start instance: %w", err)
 		}
 
-		// Aguardar um pouco para o cliente iniciar e gerar QR code
+		// Wait a while for the customer to start and generate QR code
 		logger.LogInfo("[%s] Waiting for QR code generation...", instance.Id)
 		time.Sleep(3 * time.Second)
 
@@ -569,7 +569,7 @@ func (i instances) Info(instanceId string) (*instance_model.Instance, error) {
 		return nil, err
 	}
 
-	// Atualiza o status connected com base no estado real do cliente
+	// Updates the connected status based on the client's actual state
 	if client := i.clientPointer[instance.Id]; client != nil {
 		instance.Connected = client.IsLoggedIn()
 	} else {
@@ -772,7 +772,7 @@ func (i instances) GetInstanceByToken(token string) (*instance_model.Instance, e
 }
 
 func (i instances) GetLogs(instanceId string, startDate, endDate time.Time, level string, limit int) ([]logger_wrapper.LogEntry, error) {
-	// Inicializa o slice vazio para garantir que nunca retorne null
+	// Initializes the slice empty to ensure it never returns null
 	logs := make([]logger_wrapper.LogEntry, 0)
 
 	// Define default values
@@ -835,7 +835,7 @@ func (i instances) GetLogs(instanceId string, startDate, endDate time.Time, leve
 
 	scanner := bufio.NewScanner(file)
 
-	// Aumenta o buffer do scanner para lidar com linhas grandes
+	// Increases scanner buffer to handle large lines
 	const maxCapacity = 1024 * 1024 // 1MB
 	buf := make([]byte, maxCapacity)
 	scanner.Buffer(buf, maxCapacity)
@@ -870,7 +870,7 @@ func (i instances) GetLogs(instanceId string, startDate, endDate time.Time, leve
 		return logs, fmt.Errorf("erro ao ler arquivo de log: %v", err)
 	}
 
-	// Ordena os logs por timestamp em ordem decrescente
+	// Sort logs by timestamp in descending order
 	sort.Slice(logs, func(i, j int) bool {
 		return logs[i].Timestamp.After(logs[j].Timestamp)
 	})

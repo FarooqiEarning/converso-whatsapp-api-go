@@ -572,7 +572,7 @@ func (h *instanceHandler) GetLogs(c *gin.Context) {
 		endDate = time.Now()
 	}
 
-	// Ajusta o endDate para o final do dia
+	// Sets the endDate to the end of the day
 	endDate = time.Date(endDate.Year(), endDate.Month(), endDate.Day(), 23, 59, 59, 999999999, time.UTC)
 
 	if query.Limit == 0 {

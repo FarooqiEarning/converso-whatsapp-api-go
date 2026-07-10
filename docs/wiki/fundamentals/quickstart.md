@@ -1,38 +1,34 @@
-# Início Rápido
+# Quick Start
 
-Tutorial prático para configurar sua primeira instância WhatsApp e enviar mensagens via Converso Whatsapp Api GO.
+Practical tutorial to configure your first WhatsApp instance and send messages via Converso Whatsapp Api GO.
 
-## Pré-requisitos
+## Prerequisites
 
-- Converso Whatsapp Api GO instalado e em execução
-- Chave de API configurada (GLOBAL_API_KEY)
-- Smartphone com WhatsApp ativo
+- Converso WhatsApp API GO installed and running
+- Configured API key (GLOBAL_API_KEY)
+- Smartphone with active WhatsApp
 
-Se ainda não instalou, consulte o [Guia de Instalação](./installation.md).
+If you have not installed it yet, see the [Installation Guide](./installation.md).
 
 ---
 
-## 1. Verificar API
+## 1. Check API
 
-Confirme que o servidor está respondendo:
-
+Confirm that the server is responding:
 ```bash
 curl http://localhost:4000/server/ok
 ```
-
-**Resposta esperada:**
+**Expected response:**
 ```json
 {
   "status": "ok"
 }
 ```
-
 ---
 
-## 2. Criar Instância
+## 2. Create Instance
 
-Uma instância representa uma conexão única do WhatsApp. Crie sua primeira:
-
+An instance represents a single WhatsApp connection. Create your first:
 ```bash
 curl -X POST http://localhost:4000/instance/create \
   -H "Content-Type: application/json" \
@@ -42,13 +38,12 @@ curl -X POST http://localhost:4000/instance/create \
     "token": "token-secreto-da-instancia"
   }'
 ```
+> **Important:**
+> - `apikey` header: Use the `GLOBAL_API_KEY` configured on the server
+> - `token`: Create a unique token for this instance (will be used to authenticate requests from this instance)
+> - `name`: Instance identifier name
 
-> **Importante:**
-> - `apikey` header: Use a `GLOBAL_API_KEY` configurada no servidor
-> - `token`: Crie um token único para esta instância (será usado para autenticar requisições desta instância)
-> - `name`: Nome identificador da instância
-
-**Resposta:**
+**Answer:**
 ```json
 {
   "message": "success",
@@ -60,58 +55,52 @@ curl -X POST http://localhost:4000/instance/create \
   }
 }
 ```
-
-A instância foi criada mas ainda não está autenticada no WhatsApp.
+The instance has been created but is not yet authenticated with WhatsApp.
 
 ---
 
-## 3. Autenticar via QR Code
+## 3. Authenticate via QR Code
 
-### Iniciar Conexão
-
+### Start Connection
 ```bash
 curl -X POST http://localhost:4000/instance/connect \
   -H "Content-Type: application/json" \
   -H "apikey: token-secreto-da-instancia"
 ```
+> **Note:** Now use the instance's `token` in the `apikey` header (no longer the GLOBAL_API_KEY).
 
-> **Nota:** Agora use o `token` da instância no header `apikey` (não mais a GLOBAL_API_KEY).
+### Get QR Code
 
-### Obter QR Code
-
-**Via navegador:**
+**Via browser:**
 ```
 http://localhost:4000/instance/qr
 ```
-(com o header `apikey: token-secreto-da-instancia`)
+(with the header `apikey: token-secreto-da-instance`)
 
 **Via API:**
 ```bash
 curl "http://localhost:4000/instance/qr" \
   -H "apikey: token-secreto-da-instancia"
 ```
+### Scan on WhatsApp
 
-### Escanear no WhatsApp
+1. Open WhatsApp on your smartphone
+2. Access **More options (⋮)** → **Connected devices**
+3. Tap **Connect a device**
+4. Scan the displayed QR Code
 
-1. Abra o WhatsApp no smartphone
-2. Acesse **Mais opções (⋮)** → **Aparelhos conectados**
-3. Toque em **Conectar um aparelho**
-4. Escaneie o QR Code exibido
-
-A conexão deve ser estabelecida em aproximadamente 10 segundos.
+The connection should be established in approximately 10 seconds.
 
 ---
 
-## 4. Verificar Status
+## 4. Check Status
 
-Confirme que a instância está conectada:
-
+Confirm that the instance is connected:
 ```bash
 curl "http://localhost:4000/instance/status" \
   -H "apikey: token-secreto-da-instancia"
 ```
-
-**Resposta quando conectado:**
+**Response when connected:**
 ```json
 {
   "message": "success",
@@ -124,19 +113,17 @@ curl "http://localhost:4000/instance/status" \
   }
 }
 ```
-
-**Status possíveis:**
-- `created` - Instância criada, aguardando autenticação
-- `connecting` - Processo de conexão em andamento
-- `open` - Conectado e operacional
-- `close` - Desconectado
+**Possible statuses:**
+- `created` - Instance created, awaiting authentication
+- `connecting` - Connection process in progress
+- `open` - Connected and operational
+- `close` - Disconnected
 
 ---
 
-## 5. Enviar Mensagem
+## 5. Send Message
 
-### Mensagem de Texto
-
+### Text Message
 ```bash
 curl -X POST http://localhost:4000/send/text \
   -H "Content-Type: application/json" \
@@ -146,14 +133,13 @@ curl -X POST http://localhost:4000/send/text \
     "text": "Mensagem de teste via Converso Whatsapp Api GO"
   }'
 ```
+> **Note:** The instance is identified by the token in the `apikey` header. It is not necessary to send `instanceName` in the body.
 
-> **Nota:** A instância é identificada pelo token no header `apikey`. Não é necessário enviar `instanceName` no body.
+**Number format:**
+- DDI + DDD + Number (digits only)
+- Example Brazil: `5511999999999` (55=Brazil, 11=São Paulo)
 
-**Formato do número:**
-- DDI + DDD + Número (apenas dígitos)
-- Exemplo Brasil: `5511999999999` (55=Brasil, 11=São Paulo)
-
-**Resposta:**
+**Answer:**
 ```json
 {
   "message": "success",
@@ -163,9 +149,7 @@ curl -X POST http://localhost:4000/send/text \
   }
 }
 ```
-
-### Mensagem com Mídia
-
+### Messaging with Media
 ```bash
 curl -X POST http://localhost:4000/send/media \
   -H "Content-Type: application/json" \
@@ -176,9 +160,7 @@ curl -X POST http://localhost:4000/send/media \
     "caption": "Legenda da imagem"
   }'
 ```
-
-### Mensagem com Documento
-
+### Message with Document
 ```bash
 curl -X POST http://localhost:4000/send/media \
   -H "Content-Type: application/json" \
@@ -189,148 +171,129 @@ curl -X POST http://localhost:4000/send/media \
     "fileName": "relatorio.pdf"
   }'
 ```
-
 ---
 
-## Operações de Gerenciamento
+## Management Operations
 
-### Listar Instâncias
-
+### List Instances
 ```bash
 curl "http://localhost:4000/instance/all" \
   -H "apikey: SUA-GLOBAL-API-KEY"
 ```
+> **Note:** Use `GLOBAL_API_KEY` to list all instances.
 
-> **Nota:** Use a `GLOBAL_API_KEY` para listar todas as instâncias.
-
-### Detalhes da Instância
-
+### Instance Details
 ```bash
 curl "http://localhost:4000/instance/info/uuid-da-instancia" \
   -H "apikey: SUA-GLOBAL-API-KEY"
 ```
+> **Note:** Use the `instanceId` (UUID) of the instance in the URL.
 
-> **Nota:** Use o `instanceId` (UUID) da instância na URL.
-
-### Desconectar
-
+### Disconnect
 ```bash
 curl -X POST http://localhost:4000/instance/disconnect \
   -H "Content-Type: application/json" \
   -H "apikey: token-secreto-da-instancia"
 ```
-
-### Reconectar (novo QR Code)
-
+### Reconnect (new QR Code)
 ```bash
 curl -X POST http://localhost:4000/instance/reconnect \
   -H "Content-Type: application/json" \
   -H "apikey: token-secreto-da-instancia"
 ```
-
-### Deletar
-
+### Delete
 ```bash
 curl -X DELETE "http://localhost:4000/instance/delete/uuid-da-instancia" \
   -H "apikey: SUA-GLOBAL-API-KEY"
 ```
-
-> **Nota:** Use a `GLOBAL_API_KEY` e o `instanceId` (UUID) para deletar.
+> **Note:** Use the `GLOBAL_API_KEY` and the `instanceId` (UUID) to delete.
 
 ---
 
-## Documentação Interativa (Swagger)
+## Interactive Documentation (Swagger)
 
-Acesse a interface Swagger para explorar e testar todos os endpoints:
-
+Access the Swagger interface to explore and test all endpoints:
 ```
 http://localhost:4000/swagger/index.html
 ```
-
-**Passos:**
-1. Clique em **Authorize** no topo da página
-2. Insira sua chave de API
-3. Confirme a autenticação
-4. Explore e teste os endpoints disponíveis
+**Steps:**
+1. Click **Authorize** at the top of the page
+2. Enter your API key
+3. Confirm authentication
+4. Explore and test available endpoints
 
 ---
 
-## Resolução de Problemas
+## Troubleshooting
 
-### QR Code Expira
+### QR Code Expires
 
-QR Code possui validade limitada (~60 segundos). Se expirar:
-
+QR Code has limited validity (~60 seconds). If expired:
 ```bash
 curl -X POST http://localhost:4000/instance/reconnect \
   -H "Content-Type: application/json" \
   -H "apikey: token-secreto-da-instancia"
 ```
+### Instance Not Found
 
-### Instância Não Encontrada
-
-Verifique se está usando o token correto:
-
+Check that you are using the correct token:
 ```bash
-# Listar todas as instâncias
+# List all instances
 curl "http://localhost:4000/instance/all" \
   -H "apikey: SUA-GLOBAL-API-KEY"
 ```
+### Message Not Delivered
 
-### Mensagem Não Entregue
+**Checks:**
 
-**Verificações:**
-
-1. **Status da conexão:**
+1. **Connection Status:**
 ```bash
 curl "http://localhost:4000/instance/status" \
   -H "apikey: token-secreto-da-instancia"
 ```
-Status deve ser `open`.
+Status must be `open`.
 
-2. **Formato do número:**
-   - Apenas dígitos (sem espaços, hífens ou símbolos)
-   - Incluir DDI e DDD
-   - Validar se o número existe no WhatsApp
+2. **Number format:**
+   - Digits only (no spaces, hyphens or symbols)
+   - Include DDI and DDD
+   - Validate if the number exists on WhatsApp
 
-3. **Logs do servidor:**
+3. **Server Logs:**
 ```bash
 docker-compose logs -f converso-whatsapp-api-go
 ```
+### Authentication Error
 
-### Erro de Autenticação
-
-Verifique se está enviando o header correto:
+Check if you are sending the correct header:
 ```bash
 -H "apikey: sua-chave-aqui"
 ```
-
-Confirme a chave configurada no `docker-compose.yml` ou `.env`.
-
----
-
-## Próximos Passos
-
-### Documentação da API
-
-- **[API de Mensagens](../api-guides/api-messages.md)** - Todos os tipos de mensagens
-- **[API de Grupos](../api-guides/api-groups.md)** - Gerenciamento de grupos
-- **[API de Usuários](../api-guides/api-users.md)** - Perfis e contatos
-- **[Referência Completa](../api-guides/api-overview.md)** - Todos os endpoints
-
-### Recursos Avançados
-
-- **[Sistema de Eventos](../advanced-features/events-system.md)** - Webhooks e filas
-- **[Webhooks](../advanced-features/webhooks.md)** - Receber notificações
-- **[RabbitMQ](../advanced-features/rabbitmq.md)** - Processamento assíncrono
-- **[MinIO/S3](../advanced-features/minio.md)** - Armazenamento de mídia
-
-### Deploy e Segurança
-
-- **[Configuração](./configuration.md)** - Variáveis de ambiente
-- **[Docker Deployment](../production-deploy/docker-deployment.md)** - Deploy em produção
-- **[Segurança](../production-deploy/security.md)** - Boas práticas de segurança
+Confirm the key configured in `docker-compose.yml` or `.env`.
 
 ---
 
-**Documentação Converso Whatsapp Api GO v1.0**
+## Next Steps
+
+### API documentation
+
+- **[Messages API](../api-guides/api-messages.md)** - All message types
+- **[Groups API](../api-guides/api-groups.md)** - Group management
+- **[Users API](../api-guides/api-users.md)** - Profiles and contacts
+- **[Full Reference](../api-guides/api-overview.md)** - All endpoints
+
+### Advanced Features
+
+- **[Event System](../advanced-features/events-system.md)** - Webhooks and queues
+- **[Webhooks](../advanced-features/webhooks.md)** - Receive notifications
+- **[RabbitMQ](../advanced-features/rabbitmq.md)** - Asynchronous processing
+- **[MinIO/S3](../advanced-features/minio.md)** - Media storage
+
+### Deployment and Security
+
+- **[Configuration](./configuration.md)** - Environment variables
+- **[Docker Deployment](../production-deploy/docker-deployment.md)** - Deploy in production
+- **[Security](../production-deploy/security.md)** - Good security practices
+
+---
+
+**Documentation Converso Whatsapp Api GO v1.0**

@@ -1,41 +1,40 @@
-# FAQ - Perguntas Frequentes
+# FAQ - Frequently Asked Questions
 
-Respostas para questões comuns sobre o Converso Whatsapp Api GO.
+Answers to common questions about Converso Whatsapp Api GO.
 
-## Visão Geral
+## Overview
 
-### O que é Converso Whatsapp Api GO?
+### What is Converso Whatsapp Api GO?
 
-Gateway de API WhatsApp construído em Go que fornece interface RESTful para comunicação com o protocolo WhatsApp Web. Permite automação de mensagens, gerenciamento multi-instância e integração via APIs padronizadas.
+WhatsApp API Gateway built in Go that provides RESTful interface for communicating with the WhatsApp Web protocol. Allows message automation, multi-instance management and integration via standardized APIs.
 
-### Diferença entre Converso Whatsapp Api GO e Converso Whatsapp API (Node.js)?
+### Difference between Converso Whatsapp Api GO and Converso Whatsapp API (Node.js)?
 
-- **Converso Whatsapp Api GO**: Implementação em Go, foco em performance e baixo consumo de recursos
-- **Converso Whatsapp API V2**: Implementação em Node.js/TypeScript, maior maturidade e conjunto de features
+- **Converso Whatsapp Api GO**: Implementation in Go, focus on performance and low resource consumption
+- **Converso Whatsapp API V2**: Implementation in Node.js/TypeScript, greater maturity and set of features
 
-Ambos utilizam a biblioteca whatsmeow para conexão com WhatsApp.
+Both use the whatsmeow library to connect to WhatsApp.
 
-### Suporte a múltiplas instâncias?
+### Multiple instance support?
 
-Sim. É possível gerenciar quantas instâncias forem necessárias, cada uma representando uma conta WhatsApp independente com sessão isolada.
+Yes. It is possible to manage as many instances as necessary, each representing an independent WhatsApp account with an isolated session.
 
 ---
 
-## Instalação
+## Installation
 
 ### SQLite vs PostgreSQL
 
-**PostgreSQL** é fortemente recomendado para produção devido a:
-- Performance superior em ambientes multiusuário
-- Suporte a conexões concorrentes
-- Recursos empresariais (replicação, backup incremental)
+**PostgreSQL** is strongly recommended for production due to:
+- Superior performance in multi-user environments
+- Support for concurrent connections
+- Enterprise features (replication, incremental backup)
 
-SQLite é adequado apenas para development/testes.
+SQLite is only suitable for development/testing.
 
-### Geração de API Key
-
+### API Key Generation
 ```bash
-# UUID v4 (recomendado)
+# UUID v4 (recommended)
 uuidgen
 
 # OpenSSL
@@ -44,231 +43,224 @@ openssl rand -hex 32
 # Python
 python3 -c "import uuid; print(uuid.uuid4())"
 ```
-
 ---
 
-## Operações
+## Operations
 
-### Processo de Conexão
+### Connection Process
 
-1. Criar instância: `POST /instance/create`
-2. Iniciar conexão: `POST /instance/connect`
-3. Obter QR Code: `GET /instance/qr?instanceName=NOME`
-4. Escanear QR Code no WhatsApp (Aparelhos Conectados)
-5. Aguardar estabelecimento da conexão
+1. Create instance: `POST /instance/create`
+2. Start connection: `POST /instance/connect`
+3. Get QR Code: `GET /instance/qr?instanceName=NAME`
+4. Scan QR Code on WhatsApp (Connected Devices)
+5. Wait for the connection to be established
 
-### Validade do QR Code
+### Validity of the QR Code
 
-Aproximadamente 40 segundos. Após expiração, novo QR Code é gerado automaticamente até atingir `QRCODE_MAX_COUNT` (padrão: 5 tentativas).
+Approximately 40 seconds. After expiration, new QR Code is automatically generated until reaching `QRCODE_MAX_COUNT` (default: 5 attempts).
 
-### Envio para Múltiplos Destinatários
+### Shipping to Multiple Recipients
 
-Realizar requisições individuais para cada destinatário. Para volume alto:
-- Implementar fila de envio
-- Adicionar delay entre requisições (2-5 segundos recomendado)
-- Utilizar worker pool para paralelização controlada
+Make individual requests for each recipient. For high volume:
+- Implement sending queue
+- Add delay between requests (2-5 seconds recommended)
+- Use worker pool for controlled parallelization
 
-### Limites de Envio
+### Shipping Limits
 
-O WhatsApp não divulga limites oficiais, mas observa-se:
-- Aproximadamente 1000 mensagens/dia para números não salvos
-- Risco de bloqueio com padrões identificados como spam
-- Recomendações:
-  - Começar com volume baixo (~100/dia)
-  - Escalar gradualmente
-  - Personalizar mensagens
-  - Evitar conteúdo idêntico em massa
-  - Respeitar opt-out de usuários
+WhatsApp does not disclose official limits, but it is noted:
+- Approximately 1000 messages/day to unsaved numbers
+- Risk of blocking with patterns identified as spam
+- Recommendations:
+  - Start with low volume (~100/day)
+  - Scale gradually
+  - Customize messages
+  - Avoid bulk identical content
+  - Respect user opt-outs
 
-### Recepção de Mensagens
+### Message Reception
 
-Configure webhook ao criar instância ou via atualização:
-
+Configure webhook when creating instance or via update:
 ```json
 {
   "instanceName": "nome-instancia",
   "webhook": "https://seu-servidor.com/webhook"
 }
 ```
-
-Eventos serão enviados via POST HTTP para o endpoint configurado.
+Events will be sent via HTTP POST to the configured endpoint.
 
 ---
 
 ## Troubleshooting
 
-### QR Code Não Exibido
+### QR Code Not Displayed
 
-**Diagnóstico**:
+**Diagnosis**:
 ```bash
 docker-compose logs -f converso-whatsapp-api-go
 ```
+**Solutions**:
+- Check connectivity with database
+- Delete and recreate instance
+- Check logs for specific errors
 
-**Soluções**:
-- Verificar conectividade com banco de dados
-- Deletar e recriar instância
-- Verificar logs para erros específicos
+### Message Sending Failed
 
-### Falha no Envio de Mensagens
+**Checks**:
+1. Connection status: `GET /instance/status?instanceName=NAME`
+2. Number format: DDI + DDD + number (ex: `5511999999999`)
+3. Recipient validation: `CHECK_USER_EXISTS=true`
 
-**Verificações**:
-1. Status da conexão: `GET /instance/status?instanceName=NOME`
-2. Formato do número: DDI + DDD + número (ex: `5511999999999`)
-3. Validação do destinatário: `CHECK_USER_EXISTS=true`
+### Spontaneous Disconnection
 
-### Desconexão Espontânea
+**Common causes**:
+- WhatsApp Web active on another device
+- Preventive blocking of WhatsApp
+- Network instability
+- Outdated protocol version
 
-**Causas comuns**:
-- WhatsApp Web ativo em outro dispositivo
-- Bloqueio preventivo do WhatsApp
-- Instabilidade de rede
-- Versão do protocolo desatualizada
+**Resolution**: Reconnect via `POST /instance/reconnect`
 
-**Resolução**: Reconectar via `POST /instance/reconnect`
+### Webhook Does Not Receive Events
 
-### Webhook Não Recebe Eventos
-
-**Verificações**:
-- URL acessível publicamente (não localhost)
-- Endpoint retorna status 200
-- Firewall/proxy não bloqueando
+**Checks**:
+- Publicly accessible URL (not localhost)
+- Endpoint returns status 200
+- Firewall/proxy not blocking
 - Logs: `docker-compose logs -f converso-whatsapp-api-go | grep webhook`
 
 ---
 
-## Performance
+##Performance
 
-### Capacidade por Servidor
+### Capacity per Server
 
-Estimativas baseadas em uso típico:
+Estimates based on typical usage:
 
-| RAM | CPU | Instâncias Estimadas |
+| RAM | CPU | Estimated Instances |
 |-----|-----|---------------------|
 | 1GB | 1 core | 5-10 |
-| 2GB | 2 cores | 20-30 |
-| 4GB | 4 cores | 50-100 |
-| 8GB | 8 cores | 200+ |
+| 2GB | 2 colors | 20-30 |
+| 4GB | 4 colors | 50-100 |
+| 8GB | 8 colors | 200+ |
 
-**Fatores de impacto**:
-- Volume de mensagens
-- Uso de webhook vs filas
-- `DATABASE_SAVE_MESSAGES` habilitado
-- Processamento de mídia
+**Impact factors**:
+- Volume of messages
+- Use of webhook vs queues
+- `DATABASE_SAVE_MESSAGES` enabled
+- Media processing
 
-### Otimização
+### Optimization
 
-**Configuração**:
+**Configuration**:
 ```env
-# Desabilitar salvamento de mensagens
+# Disable message saving
 DATABASE_SAVE_MESSAGES=false
 
-# Ignorar eventos desnecessários
+# Ignore unnecessary events
 EVENT_IGNORE_STATUS=true
 EVENT_IGNORE_GROUP=false  # conforme necessidade
 
-# Usar PostgreSQL
+# Use PostgreSQL
 POSTGRES_AUTH_DB=postgresql://...
 POSTGRES_USERS_DB=postgresql://...
 ```
-
-**Infraestrutura**:
-- Connection pooling adequado
-- Índices de banco otimizados
-- Escalabilidade horizontal (múltiplos servidores)
-- Load balancer para distribuição
+**Infrastructure**:
+- Proper connection pooling
+- Optimized bank ratios
+- Horizontal scalability (multiple servers)
+- Load balancer for distribution
 
 ---
 
-## Segurança
+## Security
 
-### Proteção de API Key
+### API Key Protection
 
-- Não versionar no controle de código
-- Utilizar variáveis de ambiente
-- Rotação periódica (recomendado: 90 dias)
-- HTTPS obrigatório em produção
-- Rate limiting por chave
+- Do not version in code control
+- Use environment variables
+- Periodic rotation (recommended: 90 days)
+- Mandatory HTTPS in production
+- Rate limiting per key
 
-### Armazenamento de Mensagens
+### Message Storage
 
-Configurar `DATABASE_SAVE_MESSAGES=false` se histórico não for necessário:
-- Reduz uso de storage
-- Melhora privacidade
-- Aumenta performance
+Set `DATABASE_SAVE_MESSAGES=false` if history is not needed:
+- Reduces storage usage
+- Improves privacy
+- Increases performance
 
-### Backup Seguro
-
+### Secure Backup
 ```bash
-# Backup com criptografia
+# Backup with encryption
 docker exec postgres pg_dumpall -U postgres | \
   gzip | \
   gpg --encrypt --recipient seu@email.com \
   > backup-$(date +%Y%m%d).sql.gz.gpg
 
-# Restauração
+# Restoration
 gpg --decrypt backup-20250111.sql.gz.gpg | \
   gunzip | \
   docker exec -i postgres psql -U postgres
 ```
+---
+
+## Limitations of WhatsApp
+
+### Sending to Unsaved Numbers
+
+WhatsApp limits sending to numbers not saved in the phonebook. Good practices:
+- Prioritize saved numbers
+- Wait for a response before sending more messages
+- Avoid high volume for unknown numbers
+
+### Ban Prevention
+
+**Best practices**:
+- Do not send spam
+- Respect user opt-outs
+- Use verified WhatsApp Business accounts
+- Add delay between messages
+- Personalize content
+
+**In case of blocking**:
+- Use different number
+- Consider official WhatsApp Business API
+- Review shipping practices
 
 ---
 
-## Limitações do WhatsApp
+## Development
 
-### Envio para Números Não Salvos
+### Contribution
 
-WhatsApp limita envios para números não salvos na agenda. Boas práticas:
-- Priorizar números salvos
-- Aguardar resposta antes de enviar mais mensagens
-- Evitar volume alto para números desconhecidos
+See [Contributing Guide](../development/contributing.md) for project contribution process.
 
-### Prevenção de Banimento
+### Bug Report
 
-**Práticas recomendadas**:
-- Não enviar spam
-- Respeitar opt-out de usuários
-- Usar contas WhatsApp Business verificadas
-- Adicionar delay entre mensagens
-- Personalizar conteúdo
-
-**Em caso de bloqueio**:
-- Utilizar número diferente
-- Considerar WhatsApp Business API oficial
-- Revisar práticas de envio
-
----
-
-## Desenvolvimento
-
-### Contribuição
-
-Consulte [Guia de Contribuição](../development/contributing.md) para processo de contribuição ao projeto.
-
-### Reporte de Bugs
-
-Utilize [Issues no GitLab](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/issues) incluindo:
-- Versão do Converso Whatsapp Api GO
-- Ambiente (Docker/local, SO)
+Use [Issues on GitLab](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/issues) including:
+- Converso WhatsApp API GO version
+- Environment (Docker/local, OS)
 - Steps to reproduce
-- Logs relevantes
-- Comportamento esperado vs observado
+- Relevant logs
+- Expected vs observed behavior
 
 ---
 
-## Recursos
+## Features
 
-### Documentação
-- [Guia de Instalação](../fundamentals/installation.md)
-- [Configuração](../fundamentals/configuration.md)
-- [Referência de API](./api-reference.md)
+### Documentation
+- [Installation Guide](../fundamentals/installation.md)
+- [Configuration](../fundamentals/configuration.md)
+- [API Reference](./api-reference.md)
 - [Swagger UI](http://localhost:4000/swagger/index.html)
 
-### Suporte
+### Support
 - [Issues GitLab](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/issues)
-- [Documentação Completa](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/-/wikis)
+- [Full Documentation](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/-/wikis)
 
 ---
 
-**Não encontrou resposta?** Abra uma [issue](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/issues) com sua questão.
+**Didn't find an answer?** Open an [issue](https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go/issues) with your question.
 
-**Documentação Converso Whatsapp Api GO v1.0**
+**Documentation Converso Whatsapp Api GO v1.0**

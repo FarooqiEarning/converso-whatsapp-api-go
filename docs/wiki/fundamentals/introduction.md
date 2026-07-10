@@ -1,50 +1,49 @@
-# Introdução ao Converso Whatsapp Api GO
+# Introduction to Converso WhatsApp API GO
 
-## Visão Geral
+## Overview
 
-Converso Whatsapp Api GO é um gateway de API WhatsApp construído em Go que fornece uma interface RESTful para integração com o protocolo WhatsApp Web. Funciona como camada de abstração entre aplicações e o WhatsApp, permitindo automação de mensagens, gerenciamento de múltiplas instâncias e integração através de APIs padronizadas.
+Converso Whatsapp Api GO is a WhatsApp API gateway built in Go that provides a RESTful interface for integration with the WhatsApp Web protocol. It works as an abstraction layer between applications and WhatsApp, allowing message automation, management of multiple instances and integration through standardized APIs.
 
-O projeto utiliza a biblioteca [whatsmeow](https://github.com/tulir/whatsmeow), uma implementação Go do protocolo WhatsApp Web Multi-Device, e adiciona sobre ela recursos empresariais como APIs REST, sistema de eventos, persistência de dados e gerenciamento multi-instância.
+The project uses the [whatsmeow](https://github.com/tulir/whatsmeow) library, a Go implementation of the WhatsApp Web Multi-Device protocol, and adds business features such as REST APIs, event system, data persistence and multi-instance management.
 
-## O que o Converso Whatsapp Api GO oferece
+## What Converso Whatsapp Api GO offers
 
-### Comunicação via API REST
+### Communication via REST API
 
-Envie e receba mensagens do WhatsApp através de requisições HTTP padrão:
-- Mensagens de texto com formatação
-- Mídia (imagens, vídeos, áudios, documentos)
-- Localização, contatos e stickers
-- Mensagens interativas (botões, listas, enquetes)
-- Grupos e comunidades
+Send and receive WhatsApp messages via standard HTTP requests:
+- Formatted text messages
+- Media (images, videos, audios, documents)
+- Location, contacts and stickers
+- Interactive messages (buttons, lists, polls)
+- Groups and communities
 
-### Gerenciamento Multi-Instância
+### Multi-Instance Management
 
-- Conecte múltiplas contas WhatsApp simultaneamente
-- Cada instância opera de forma independente
-- Gerenciamento de ciclo de vida completo
-- Configuração de proxy por instância
-- Logs isolados por instância
+- Connect multiple WhatsApp accounts simultaneously
+- Each instance operates independently
+- Full lifecycle management
+- Proxy configuration per instance
+- Isolated logs per instance
 
-### Sistema de Eventos
+### Event System
 
-Receba notificações em tempo real através de:
-- **Webhooks** - Callbacks HTTP para serviços externos
-- **RabbitMQ** - Filas de mensagens para processamento assíncrono
-- **NATS** - Mensageria leve para eventos distribuídos
-- **WebSocket** - Conexões em tempo real
+Receive real-time notifications through:
+- **Webhooks** - HTTP callbacks to external services
+- **RabbitMQ** - Message queues for asynchronous processing
+- **NATS** - Lightweight messaging for distributed events
+- **WebSocket** - Real-time connections
 
-### Armazenamento Empresarial
+### Enterprise Storage
 
-- **Dual Database** - Separação entre dados de autenticação e usuários
-- **PostgreSQL** - Banco principal para produção
-- **SQLite** - Alternativa para development
-- **MinIO/S3** - Armazenamento de mídia escalável
-- Pool de conexões otimizado
+- **Dual Database** - Separation between authentication and user data
+- **PostgreSQL** - Main database for production
+- **SQLite** - Alternative for development
+- **MinIO/S3** - Scalable media storage
+- Optimized connection pool
 
-## Arquitetura
+## Architecture
 
-O Converso Whatsapp Api GO segue arquitetura em camadas:
-
+Converso Whatsapp Api GO follows a layered architecture:
 ```
 ┌─────────────────────────────────────────┐
 │         Camada Handler (HTTP)           │
@@ -57,186 +56,174 @@ O Converso Whatsapp Api GO segue arquitetura em camadas:
 │    Persistência e Acesso a Dados       │
 └─────────────────────────────────────────┘
 ```
+### Main Components
 
-### Componentes Principais
+- **Instance Manager** - Manages WhatsApp session lifecycle
+- **Whatsmeow Service** - Wrapper over the whatsmeow library
+- **Message Service** - Message processing and delivery
+- **Event System** - Multi-channel propagation of events
+- **Storage Service** - Media management
+- **User Service** - Profiles, contacts and settings
+- **Group Service** - Group administration
+- **Community Service** - Community management
 
-- **Instance Manager** - Gerencia ciclo de vida das sessões WhatsApp
-- **Whatsmeow Service** - Wrapper sobre a biblioteca whatsmeow
-- **Message Service** - Processamento e entrega de mensagens
-- **Event System** - Propagação multi-canal de eventos
-- **Storage Service** - Gerenciamento de mídia
-- **User Service** - Perfis, contatos e configurações
-- **Group Service** - Administração de grupos
-- **Community Service** - Gerenciamento de comunidades
+### Whatsmeow Library
 
-### Biblioteca Whatsmeow
+[whatsmeow](https://github.com/tulir/whatsmeow) implements the WhatsApp Web Multi-Device protocol:
+- Direct communication with WhatsApp servers
+- End-to-end encryption
+- Multi-device support
+- Message synchronization
+- Session management
 
-A [whatsmeow](https://github.com/tulir/whatsmeow) implementa o protocolo WhatsApp Web Multi-Device:
-- Comunicação direta com servidores WhatsApp
-- Criptografia end-to-end
-- Suporte a multi-dispositivos
-- Sincronização de mensagens
-- Gerenciamento de sessões
+Converso Whatsapp Api GO uses whatsmeow as a base and adds an enterprise layer with REST APIs, multiple instance management, event system and persistence.
 
-O Converso Whatsapp Api GO utiliza a whatsmeow como base e adiciona camada empresarial com APIs REST, gerenciamento de múltiplas instâncias, sistema de eventos e persistência.
+## Use Cases
 
-## Casos de Uso
+**Service Automation**
+- Chatbots with automatic responses
+- Integration with ticket systems
+- Intelligent conversation routing
 
-**Automação de Atendimento**
-- Chatbots com respostas automáticas
-- Integração com sistemas de tickets
-- Roteamento inteligente de conversas
+**Transactional Notifications**
+- Order confirmations
+- Payment alerts
+- Status updates
+- Automatic reminders
 
-**Notificações Transacionais**
-- Confirmações de pedidos
-- Alertas de pagamento
-- Atualizações de status
-- Lembretes automáticos
+**Marketing and Campaigns**
+- Sending bulk messages
+- Audience segmentation
+- Engagement tracking
 
-**Marketing e Campanhas**
-- Envio de mensagens em massa
-- Segmentação de públicos
-- Tracking de engajamento
+**Integration with CRM**
+- WhatsApp channel in CRM
+- Unified history
+- Flow automation
 
-**Integração com CRM**
-- Canal WhatsApp no CRM
-- Histórico unificado
-- Automação de fluxos
+**Corporate Communication**
+- Internal notifications
+- System alerts
+- Integration with ERPs
 
-**Comunicação Corporativa**
-- Notificações internas
-- Alertas de sistemas
-- Integração com ERPs
+## Technology Stack
 
-## Stack Tecnológico
-
-- **Linguagem**: Go 1.24+
-- **Framework Web**: Gin
-- **Protocolo WhatsApp**: whatsmeow
+- **Language**: Go 1.24+
+- **Web Framework**: Gin
+- **WhatsApp Protocol**: whatsmeow
 - **ORM**: GORM
-- **Banco de Dados**: PostgreSQL / SQLite
-- **Filas**: RabbitMQ (AMQP), NATS
+- **Database**: PostgreSQL / SQLite
+- **Queues**: RabbitMQ (AMQP), NATS
 - **Storage**: MinIO (S3-compatible)
-- **Documentação**: Swagger/OpenAPI
+- **Documentation**: Swagger/OpenAPI
 - **Containers**: Docker multi-stage builds
 
-## Endpoints Disponíveis
+## Available Endpoints
 
-### Instâncias
-- Criar, conectar e gerenciar instâncias
-- QR Code para autenticação
-- Status e informações de conexão
-- Configuração de proxy
+### Instances
+- Create, connect and manage instances
+- QR Code for authentication
+- Connection status and information
+- Proxy configuration
 
-### Mensagens
-- Envio de texto, mídia, localização
-- Botões, listas e enquetes
-- Reações e respostas
-- Histórico de conversas
+### Messages
+- Sending text, media, location
+- Buttons, lists and polls
+- Reactions and responses
+- Conversation history
 
-### Usuários
-- Gerenciamento de perfil
-- Contatos e privacidade
-- Bloqueios e configurações
+### Users
+- Profile management
+- Contacts and privacy
+- Locks and settings
 
-### Grupos
-- Criação e administração
-- Gerenciamento de participantes
-- Configurações e permissões
+### Groups
+- Creation and administration
+- Participant management
+- Settings and permissions
 
-### Chats
+###Chats
 - Pin, mute, archive
-- Marcação de leitura
-- Busca e filtros
+- Reading marking
+- Search and filters
 
-### Outros
-- Labels (etiquetas)
-- Chamadas
-- Comunidades
-- Newsletters/Canais
+### Others
+- Labels
+- Calls
+- Communities
+- Newsletters/Channels
 
-## Segurança e Privacidade
+## Security and Privacy
 
-- Criptografia end-to-end mantida (protocolo WhatsApp)
-- Autenticação via API Key
-- Suporte a HTTPS
-- Logs de auditoria
+- Maintained end-to-end encryption (WhatsApp protocol)
+- Authentication via API Key
+- HTTPS support
+- Audit logs
 - Secrets management
-- Isolamento de instâncias
+- Instance isolation
 
-## Telemetria
+## First Steps
 
-O sistema coleta métricas anônimas para melhorias:
-- Rotas mais utilizadas
-- Versão da API em uso
-- Estatísticas de performance
+### Requirements
 
-**Não são coletados**: mensagens, números de telefone, nomes ou dados pessoais.
+- Go 1.24+ (local installation) or Docker 20.10+
+- PostgreSQL 12+ or SQLite
+- API key for authentication
 
-## Primeiros Passos
-
-### Requisitos
-
-- Go 1.24+ (instalação local) ou Docker 20.10+
-- PostgreSQL 12+ ou SQLite
-- Chave de API para autenticação
-
-### Instalação Rápida
-
+### Quick Installation
 ```bash
-# Clonar repositório
+# Clone repository
 git clone https://github.com/FarooqiEarning/converso-whatsapp-api-go/converso-whatsapp-api-go.git
 cd converso-whatsapp-api-go
 
-# Configurar ambiente
+# Configure environment
 cp .env.example .env
 
-# Executar com Docker
+# Run with Docker
 docker-compose up -d
 
-# Ou executar localmente
+# Or run locally
 make dev
 ```
+The server will be available at `http://localhost:4000` with Swagger documentation at `/swagger/index.html`.
 
-O servidor estará disponível em `http://localhost:4000` com documentação Swagger em `/swagger/index.html`.
+## Differential
 
-## Diferencial
-
-| Aspecto | Converso Whatsapp Api GO | WhatsApp Business API |
+| Appearance | Converso WhatsApp API GO | WhatsApp Business API |
 |---------|--------------|----------------------|
-| Licença | Apache 2.0 | Proprietária |
-| Custo | Gratuito | Pago por mensagem |
-| Aprovação | Não requer | Requer aprovação Meta |
-| Setup | Minutos | Semanas/meses |
-| Multi-instância | Ilimitado | Limitado por contrato |
-| Flexibilidade | Total | Limitada por políticas |
-| Recursos | Completo | Subconjunto aprovado |
+| License | Apache 2.0 | Owner |
+| Cost | Free | Paid per message |
+| Approval | Does not require | Requires approval Goal |
+| Setup | Minutes | Weeks/months |
+| Multi-instance | Unlimited | Limited by contract |
+| Flexibility | Total | Limited by policies |
+| Resources | Complete | Approved subset |
 
-## Documentação
+## Documentation
 
-- **[Instalação](./installation.md)** - Guia completo de instalação
-- **[Configuração](./configuration.md)** - Variáveis de ambiente
-- **[Início Rápido](./quickstart.md)** - Primeiro uso prático
-- **[API Overview](../api-guides/api-overview.md)** - Estrutura da API
-- **[Arquitetura](../core-concepts/architecture.md)** - Design do sistema
+- **[Installation](./installation.md)** - Complete installation guide
+- **[Configuration](./configuration.md)** - Environment variables
+- **[Quick Start](./quickstart.md)** - First practical use
+- **[API Overview](../api-guides/api-overview.md)** - API Structure
+- **[Architecture](../core-concepts/architecture.md)** - System design
 
-## Suporte
+## Support
 
-- **Grupo WhatsApp**: [converso-whatsapp-api-api.com/whatsapp](https://converso-whatsapp-api-api.com/whatsapp)
+- **WhatsApp Group**: [converso-whatsapp-api-api.com/whatsapp](https://converso-whatsapp-api-api.com/whatsapp)
 - **Discord**: [converso-whatsapp-api-api.com/discord](https://converso-whatsapp-api-api.com/discord)
 - **GitHub Issues**: [github.com/FarooqiEarning/converso-whatsapp-api-go](https://github.com/FarooqiEarning/converso-whatsapp-api-go/issues)
-- **Documentação**: [doc.converso-whatsapp-api-api.com](https://doc.converso-whatsapp-api-api.com)
+- **Documentation**: [doc.converso-whatsapp-api-api.com](https://doc.converso-whatsapp-api-api.com)
 
-## Licença
+## License
 
-Apache License 2.0 com condições adicionais:
+Apache License 2.0 with additional conditions:
 
-1. Logo e informações de copyright não podem ser removidas das interfaces
-2. Uso do Converso Whatsapp Api GO deve ser notificado/creditado no sistema que o utiliza
+1. Logo and copyright information cannot be removed from interfaces
+2. Use of Converso Whatsapp Api GO must be notified/credited in the system that uses it
 
-Detalhes completos: [apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0)
+Full details: [apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0)
 
 ---
 
-**Versão**: 1.0.0
-**Mantido por**: Equipe Converso Whatsapp API
+**Version**: 1.0.0
+**Maintained by**: Converso Whatsapp API Team

@@ -1,88 +1,83 @@
-# Guia de Desenvolvimento
+# Development Guide
 
-Guia completo para desenvolver e contribuir com o Converso Whatsapp Api GO.
+Complete guide to developing and contributing to Converso Whatsapp Api GO.
 
-## Índice
+##Index
 
-- [Visão Geral](#visão-geral)
-- [Requisitos](#requisitos)
-- [Setup Inicial](#setup-inicial)
-- [Estrutura do Projeto](#estrutura-do-projeto)
-- [Executando Localmente](#executando-localmente)
-- [Makefile e Comandos](#makefile-e-comandos)
-- [Configuração de IDE](#configuração-de-ide)
-- [Convenções de Código](#convenções-de-código)
-- [Workflow de Desenvolvimento](#workflow-de-desenvolvimento)
-- [Próximos Passos](#próximos-passos)
+- [Overview](#overview)
+- [Requirements](#requirements)
+- [Initial Setup](#initial-setup)
+- [Project Structure](#project-structure)
+- [Running Locally](#running-locally)
+- [Makefile and Commands](#makefile-e-comandos)
+- [IDE configuration](#ide-configuration)
+- [Code Conventions](#code-conventions)
+- [Development Workflow](#development-workflow)
+- [Next Steps](#next-steps)
 
 ---
 
-## Visão Geral
+## Overview
 
-O Converso Whatsapp Api GO é um **gateway de API WhatsApp** escrito em Go, utilizando:
+Converso Whatsapp Api GO is a **WhatsApp API gateway** written in Go, using:
 
-- **Linguagem**: Go 1.24+
-- **Framework Web**: Gin
+- **Language**: Go 1.24+
+- **Web Framework**: Gin
 - **ORM**: GORM
-- **Banco de Dados**: PostgreSQL / SQLite
+- **Database**: PostgreSQL / SQLite
 - **WhatsApp Library**: whatsmeow
-- **Documentação API**: Swagger
+- **API Documentation**: Swagger
 
 ---
 
-## Requisitos
+##Requirements
 
-### Obrigatórios
+### Mandatory
 
 - **Go 1.24+** ([Download](https://go.dev/dl/))
 - **Git** ([Download](https://git-scm.com/downloads))
 - **PostgreSQL 12+** ([Download](https://www.postgresql.org/download/))
-  - Ou usar Docker: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:15-alpine`
+  - Or use Docker: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:15-alpine`
 
-### Opcionais
+### Options
 
-- **Make** (incluído no Linux/Mac, Windows: `choco install make`)
-- **Docker** e **Docker Compose** (para desenvolvimento com containers)
-- **RabbitMQ** (para testar sistema de eventos)
-- **MinIO** (para testar armazenamento de mídia)
+- **Make** (included in Linux/Mac, Windows: `choco install make`)
+- **Docker** and **Docker Compose** (for development with containers)
+- **RabbitMQ** (to test event system)
+- **MinIO** (for testing media storage)
 
-### Ferramentas Recomendadas
+### Recommended Tools
 
-- **IDE**: VSCode, GoLand, ou Vim/Neovim
-- **Postman** ou **Insomnia** (para testar API)
-- **PostgreSQL Client**: pgAdmin, DBeaver, ou psql
-- **Git GUI**: GitKraken, Sourcetree (opcional)
+- **IDE**: VSCode, GoLand, or Vim/Neovim
+- **Postman** or **Insomnia** (to test API)
+- **PostgreSQL Client**: pgAdmin, DBeaver, or psql
+- **Git GUI**: GitKraken, Sourcetree (optional)
 
 ---
 
-## Setup Inicial
+## Initial Setup
 
-### 1. Clonar o Repositório
-
+### 1. Clone the Repository
 ```bash
 # Via HTTPS
 git clone https://git.evoai.app/Converso Whatsapp Api/converso-whatsapp-api-go.git
 cd converso-whatsapp-api-go
 
-# Ou via SSH (se configurado)
+# Or via SSH (if configured)
 git clone git@git.evochat.com:Converso Whatsapp Api/converso-whatsapp-api-go.git
 cd converso-whatsapp-api-go
 ```
-
-### 2. Instalar Dependências Go
-
+### 2. Install Go Dependencies
 ```bash
-# Baixar dependências
+# Download dependencies
 go mod download
 
-# Ou usando Make
+# Or using Make
 make deps
 ```
+### 3. Configure PostgreSQL
 
-### 3. Configurar PostgreSQL
-
-**Opção A: PostgreSQL Local**
-
+**Option A: PostgreSQL Local**
 ```bash
 # Ubuntu/Debian
 sudo apt-get install postgresql postgresql-contrib
@@ -92,15 +87,13 @@ sudo systemctl start postgresql
 brew install postgresql@15
 brew services start postgresql@15
 
-# Criar databases
+# Create databases
 sudo -u postgres psql << EOF
 CREATE DATABASE evogo_auth;
 CREATE DATABASE evogo_users;
 EOF
 ```
-
-**Opção B: PostgreSQL via Docker**
-
+**Option B: PostgreSQL via Docker**
 ```bash
 docker run -d \
   --name postgres \
@@ -109,31 +102,27 @@ docker run -d \
   -v postgres_data:/var/lib/postgresql/data \
   postgres:15-alpine
 
-# Criar databases
+# Create databases
 docker exec -i postgres psql -U postgres << EOF
 CREATE DATABASE evogo_auth;
 CREATE DATABASE evogo_users;
 EOF
 ```
-
-### 4. Configurar Variáveis de Ambiente
-
+### 4. Configure Environment Variables
 ```bash
-# Copiar arquivo de exemplo
+# Copy example file
 cp .env.example .env
 
-# Editar configurações
+# Edit settings
 nano .env
 ```
-
-**Configuração mínima (.env)**:
-
+**Minimal configuration (.env)**:
 ```env
-# Servidor
+# Server
 SERVER_PORT=4000
 CLIENT_NAME=converso-whatsapp-api-dev
 
-# API Key (gere uma segura)
+# API Key (generate a secure one)
 GLOBAL_API_KEY=dev-key-12345
 
 # PostgreSQL
@@ -145,30 +134,26 @@ DATABASE_SAVE_MESSAGES=false
 WADEBUG=DEBUG
 LOGTYPE=console
 
-# Configurações de desenvolvimento
+# Development Settings
 CONNECT_ON_STARTUP=false
 WEBHOOK_FILES=true
 OS_NAME=Linux
 ```
-
-### 5. Verificar Instalação
-
+### 5. Check Installation
 ```bash
-# Verificar versão do Go
+# Check Go version
 go version
-# Deve mostrar: go version go1.24.x ...
+# It should show: go version go1.24.x ...
 
-# Verificar dependências
+# Check dependencies
 go mod verify
 
-# Compilar (teste)
+# Compile (test)
 go build ./cmd/converso-whatsapp-api-go
 ```
-
 ---
 
-## Estrutura do Projeto
-
+## Project Structure
 ```
 converso-whatsapp-api-go/
 ├── cmd/
@@ -233,11 +218,9 @@ converso-whatsapp-api-go/
 ├── .env.example                 # Exemplo de variáveis de ambiente
 └── README.md                    # Documentação principal
 ```
+### Layered Architecture
 
-### Arquitetura em Camadas
-
-Cada módulo segue o padrão **Handler → Service → Repository**:
-
+Each module follows the **Handler → Service → Repository** pattern:
 ```
 ┌─────────────┐
 │   Handler   │  ← Recebe requests HTTP (Gin)
@@ -253,23 +236,19 @@ Cada módulo segue o padrão **Handler → Service → Repository**:
 │ Repository  │  ← Acesso ao banco (GORM)
 └─────────────┘
 ```
-
 ---
 
-## Executando Localmente
+## Running Locally
 
-### Modo Desenvolvimento (Hot Reload)
-
+### Development Mode (Hot Reload)
 ```bash
-# Executar em modo dev
+# Run in dev mode
 make dev
 
-# Ou diretamente
+# Or directly
 go run cmd/converso-whatsapp-api-go/main.go -dev
 ```
-
-**Saída esperada**:
-
+**Expected output**:
 ```
 [GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
 [GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
@@ -279,34 +258,29 @@ go run cmd/converso-whatsapp-api-go/main.go -dev
 ...
 [GIN-debug] Listening and serving HTTP on :4000
 ```
-
-### Build e Executar
-
+### Build and Run
 ```bash
 # Build local
 make build-local
 
-# Executar binário
+# Run binary
 ./build/converso-whatsapp-api-go
 ```
-
-### Com Docker Compose
-
+### With Docker Compose
 ```bash
-# Copiar exemplo
+# Copy example
 cp docker/examples/docker-compose.yml ./
 
-# Editar GLOBAL_API_KEY
+# Edit GLOBAL_API_KEY
 nano docker-compose.yml
 
-# Iniciar
+# Start
 docker-compose up -d
 
-# Ver logs
+# View logs
 docker-compose logs -f converso-whatsapp-api-go
 ```
-
-### Acessar a Aplicação
+### Access the Application
 
 - **API Base**: http://localhost:4000
 - **Health Check**: http://localhost:4000/server/ok
@@ -314,92 +288,81 @@ docker-compose logs -f converso-whatsapp-api-go
 
 ---
 
-## Makefile e Comandos
+## Makefile and Commands
 
-### Comandos de Desenvolvimento
-
+### Development Commands
 ```bash
-# Executar em modo dev (hot reload)
+# Run in dev mode (hot reload)
 make dev
 
-# Build para produção (Linux)
+# Build for production (Linux)
 make build
 
-# Build local (seu SO)
+# Build local (your OS)
 make build-local
 
-# Build e executar
+# Build and run
 make run
 ```
-
-### Comandos de Qualidade
-
+### Quality Commands
 ```bash
-# Instalar dependências
+# Install dependencies
 make deps
 
-# Atualizar dependências
+# Update dependencies
 make deps-update
 
-# Formatar código
+# Format code
 make fmt
 
 # Lint (fmt + vet)
 make lint
 
-# Verificar tudo (deps + lint)
+# Check all (deps + lint)
 make check
 ```
-
-### Comandos de Documentação
-
+### Documentation Commands
 ```bash
-# Gerar documentação Swagger
+# Generate Swagger documentation
 make swagger
 
-# Requer: go install github.com/swaggo/swag/cmd/swag@latest
+# Requires: go install github.com/swaggo/swag/cmd/swag@latest
 ```
-
-### Comandos Docker
-
+### Docker Commands
 ```bash
-# Build imagem Docker
+# Build Docker image
 make docker-build
 
-# Executar container
+# Run container
 make docker-run
 
-# Executar em modo dev
+# Run in dev mode
 make docker-run-dev
 
-# Limpar imagens
+# Clear images
 make docker-clean
 ```
-
-### Comandos Auxiliares
-
+### Auxiliary Commands
 ```bash
-# Ver logs
+# View logs
 make logs
 
-# Limpar builds
+# Clean builds
 make clean
 
-# Setup completo (deps + tools)
+# Complete setup (deps + tools)
 make setup
 
 # Quick start
 make quick-start
 ```
-
 ---
 
-## Configuração de IDE
+## IDE Configuration
 
 ### Visual Studio Code
 
-#### Extensões Recomendadas
-
+#### Recommended Extensions
 ```json
 {
   "recommendations": [
@@ -411,11 +374,9 @@ make quick-start
   ]
 }
 ```
+Save to `.vscode/extensions.json`.
 
-Salvar em `.vscode/extensions.json`.
-
-#### Settings
-
+####Settings
 ```json
 {
   "go.useLanguageServer": true,
@@ -432,11 +393,9 @@ Salvar em `.vscode/extensions.json`.
   }
 }
 ```
+Save to `.vscode/settings.json`.
 
-Salvar em `.vscode/settings.json`.
-
-#### Tasks
-
+####Tasks
 ```json
 {
   "version": "2.0.0",
@@ -463,11 +422,9 @@ Salvar em `.vscode/settings.json`.
   ]
 }
 ```
-
-Salvar em `.vscode/tasks.json`.
+Save to `.vscode/tasks.json`.
 
 #### Launch (Debug)
-
 ```json
 {
   "version": "0.2.0",
@@ -487,8 +444,7 @@ Salvar em `.vscode/tasks.json`.
   ]
 }
 ```
-
-Salvar em `.vscode/launch.json`.
+Save to `.vscode/launch.json`.
 
 ### GoLand / IntelliJ IDEA
 
@@ -496,15 +452,15 @@ Salvar em `.vscode/launch.json`.
 
 1. **Run → Edit Configurations**
 2. **Add New Configuration → Go Build**
-3. Configurar:
+3. Configure:
    - **Name**: Converso Whatsapp Api GO Dev
    - **Run kind**: Directory
    - **Directory**: `cmd/converso-whatsapp-api-go`
    - **Program arguments**: `-dev`
    - **Environment**: `WADEBUG=DEBUG`
-   - **Working directory**: Raiz do projeto
+   - **Working directory**: Project root
 
-#### File Watchers (opcional)
+#### File Watchers (optional)
 
 1. **Settings → Tools → File Watchers**
 2. **Add → go fmt**
@@ -512,12 +468,11 @@ Salvar em `.vscode/launch.json`.
 
 ---
 
-## Convenções de Código
+## Code Conventions
 
-### Estrutura de Pacotes
-
+### Package Structure
 ```go
-// Cada módulo deve ter:
+// Each module must have:
 package instance
 
 // handler.go - HTTP handlers
@@ -527,12 +482,12 @@ type InstanceHandler struct {
 
 func (h *InstanceHandler) Create(c *gin.Context) { }
 
-// service.go - Lógica de negócio
+// service.go - Business logic
 type InstanceService interface {
     Create(data CreateInstanceDTO) (*Instance, error)
 }
 
-// repository.go - Banco de dados
+// repository.go - Database
 type InstanceRepository interface {
     Save(instance *Instance) error
     FindByID(id string) (*Instance, error)
@@ -544,66 +499,60 @@ type Instance struct {
     Name string
 }
 ```
-
-### Nomenclatura
-
+### Nomenclature
 ```go
-// Variáveis: camelCase
+// Variables: camelCase
 var instanceName string
 
-// Constantes: PascalCase ou UPPER_CASE
+// Constants: PascalCase or UPPER_CASE
 const MaxRetries = 5
 const DEFAULT_TIMEOUT = 30
 
 // Structs: PascalCase
 type InstanceConfig struct { }
 
-// Interfaces: PascalCase + sufixo "er" ou nome descritivo
+// Interfaces: PascalCase + "er" suffix or descriptive name
 type InstanceRepository interface { }
 type MessageSender interface { }
 
-// Métodos: PascalCase
+// Methods: PascalCase
 func (h *Handler) CreateInstance() { }
 
-// Funções privadas: camelCase
+// Private functions: camelCase
 func parseConfig() { }
 
-// Funções públicas: PascalCase
+// Public functions: PascalCase
 func NewInstanceHandler() { }
 ```
-
-### Comentários
-
+### Comments
 ```go
-// Comentários de package (em <package>_doc.go ou no arquivo principal)
-// Package instance fornece gerenciamento de instâncias WhatsApp.
+// Package comments (in <package>_doc.go or in the main file)
+// Package instance provides WhatsApp instance management.
 package instance
 
-// Comentários de funções exportadas (obrigatório para Swagger)
-// CreateInstance cria uma nova instância WhatsApp.
-//
-// @Summary Criar instância
-// @Description Cria uma nova instância WhatsApp
+// Exported function comments (required for Swagger)
+// CreateInstance creates a new WhatsApp instance.
+// 
+// @Summary Create instance
+// @Description Creates a new WhatsApp instance
 // @Tags instance
 // @Accept json
 // @Produce json
-// @Param data body CreateInstanceDTO true "Dados da instância"
+// @Param data body CreateInstanceDTO true "Instance data"
 // @Success 201 {object} Instance
 // @Failure 400 {object} ErrorResponse
 // @Router /instance/create [post]
 func (h *InstanceHandler) CreateInstance(c *gin.Context) {
-    // Implementação...
+    // Implementation...
 }
 
-// Comentários inline para lógica complexa
-// Gera UUID v4 para identificação única
+// Inline comments for complex logic
+// Generates UUID v4 for unique identification
 instanceID := uuid.New().String()
 ```
-
-### Tratamento de Erros
-
+### Error Handling
 ```go
-// Sempre retornar erros, não panic
+// Always return errors, don't panic
 func CreateInstance(name string) (*Instance, error) {
     if name == "" {
         return nil, fmt.Errorf("name cannot be empty")
@@ -617,7 +566,7 @@ func CreateInstance(name string) (*Instance, error) {
     return instance, nil
 }
 
-// Em handlers HTTP
+// In HTTP handlers
 func (h *Handler) Create(c *gin.Context) {
     var dto CreateDTO
     if err := c.ShouldBindJSON(&dto); err != nil {
@@ -635,131 +584,114 @@ func (h *Handler) Create(c *gin.Context) {
     c.JSON(201, instance)
 }
 ```
-
 ### Logging
-
 ```go
 import "converso-whatsapp-api-go/pkg/utils/logger"
 
-// Níveis de log
+// Log Levels
 logger.LogInfo("Instance %s created successfully", instanceName)
 logger.LogWarn("Webhook URL not configured for instance %s", instanceName)
 logger.LogError("Failed to connect to database: %v", err)
 logger.LogDebug("Processing message: %+v", message)
 ```
-
 ---
 
-## Workflow de Desenvolvimento
+## Development Workflow
 
-### 1. Criar Branch
-
+### 1. Create Branch
 ```bash
-# Atualizar main
+# Update main
 git checkout main
 git pull origin main
 
-# Criar feature branch
+# Create feature branch
 git checkout -b feature/nome-da-feature
 
-# Ou bugfix
+# Or bugfix
 git checkout -b fix/nome-do-bug
 ```
-
-### 2. Desenvolver
-
+### 2. Develop
 ```bash
-# Executar em modo dev
+# Run in dev mode
 make dev
 
-# Em outro terminal, fazer mudanças no código
-# O servidor reinicia automaticamente com hot-reload
+# In another terminal, make changes to the code
+# Server restarts automatically with hot-reload
 ```
-
-### 3. Testar Manualmente
-
+### 3. Test Manually
 ```bash
-# Testar health check
+# Test health check
 curl http://localhost:4000/server/ok
 
-# Criar instância
+# Create instance
 curl -X POST http://localhost:4000/instance/create \
   -H "Content-Type: application/json" \
   -H "apikey: dev-key-12345" \
   -d '{"instanceName": "teste"}'
 
-# Verificar Swagger
+# Check Swagger
 open http://localhost:4000/swagger/index.html
 ```
-
-### 4. Formatar e Lint
-
+### 4. Format and Lint
 ```bash
-# Formatar código
+# Format code
 make fmt
 
 # Lint
 make lint
 ```
-
-### 5. Atualizar Swagger (se alterou endpoints)
-
+### 5. Update Swagger (if you changed endpoints)
 ```bash
-# Gerar documentação
+# Generate documentation
 make swagger
 
-# Verificar se docs/ foi atualizado
+# Check if docs/ has been updated
 git status
 ```
-
 ### 6. Commit
-
 ```bash
-# Add mudanças
+# Add changes
 git add .
 
-# Commit com mensagem descritiva
+# Commit with descriptive message
 git commit -m "feat: adiciona endpoint de listagem de instâncias
 
 - Implementa GET /instance/list
 - Adiciona paginação
 - Atualiza documentação Swagger"
 
-# Padrões de commit:
-# feat: nova feature
-# fix: correção de bug
-# docs: documentação
-# refactor: refatoração
-# chore: tarefas de manutenção
+# Commit patterns:
+# feat: new feature
+# fix: bug fix
+# docs: documentation
+# refactor: refactoring
+# cry: maintenance tasks
 ```
-
-### 7. Push e Pull Request
-
+### 7. Push and Pull Request
 ```bash
-# Push para origin
+# Push to origin
 git push origin feature/nome-da-feature
 
-# Criar PR no GitLab/GitHub
-# Preencher descrição detalhada
-# Aguardar code review
+# Create PR on GitLab/GitHub
+# Fill in detailed description
+# Wait for code review
 ```
+---
+
+## Next Steps
+
+After complete setup:
+
+1. **[How to Contribute](./contributing.md)** - Contribution process and PR
+2. **[Debugging](./debugging.md)** - Troubleshooting and problem solving
+3. **[Architecture](../core-concepts/architecture.md)** - Understand the architecture
+4. **[API Overview](../api-guides/api-overview.md)** - Start developing on the API
 
 ---
 
-## Próximos Passos
+## Additional Resources
 
-Após setup completo:
-
-1. **[Como Contribuir](./contributing.md)** - Processo de contribuição e PR
-2. **[Debugging](./debugging.md)** - Troubleshooting e resolução de problemas
-3. **[Arquitetura](../conceitos-core/architecture.md)** - Entenda a arquitetura
-4. **[API Overview](../guias-api/api-overview.md)** - Comece a desenvolver na API
-
----
-
-## Recursos Adicionais
-
-- **Documentação Go**: https://go.dev/doc/
+- **Go Documentation**: https://go.dev/doc/
 - **GORM**: https://gorm.io/docs/
 - **Gin Framework**: https://gin-gonic.com/docs/
 - **Whatsmeow**: https://github.com/tulir/whatsmeow
@@ -767,7 +699,7 @@ Após setup completo:
 
 ---
 
-**Dica**: Use `make help` para ver todos os comandos disponíveis!
+**Tip**: Use `make help` to see all available commands!
 
-**Mantido por**: Equipe EvoAI Services  
-**Versão**: 1.0.0
+**Maintained by**: EvoAI Services Team  
+**Version**: 1.0.0

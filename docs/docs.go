@@ -1917,89 +1917,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/license/activate": {
-            "get": {
-                "description": "Exchanges an authorization code (from the registration callback) for an api_key and persists it. Provide the code via the query string.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "License"
-                ],
-                "summary": "Activate license",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Authorization code from the registration callback",
-                        "name": "code",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Activation result",
-                        "schema": {
-                            "$ref": "#/definitions/gin.H"
-                        }
-                    },
-                    "400": {
-                        "description": "Missing code parameter",
-                        "schema": {
-                            "$ref": "#/definitions/gin.H"
-                        }
-                    }
-                }
-            }
-        },
-        "/license/register": {
-            "get": {
-                "description": "Checks the GLOBAL_API_KEY with the licensing server. If not yet registered, initiates registration and returns a register_url. Accepts an optional redirect_uri for the post-registration redirect.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "License"
-                ],
-                "summary": "Register / get registration URL",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Post-registration redirect URI",
-                        "name": "redirect_uri",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Registration state (status/message or register_url)",
-                        "schema": {
-                            "$ref": "#/definitions/gin.H"
-                        }
-                    }
-                }
-            }
-        },
-        "/license/status": {
-            "get": {
-                "description": "Returns whether the instance license is active, along with the instance id and a masked api key.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "License"
-                ],
-                "summary": "Get license status",
-                "responses": {
-                    "200": {
-                        "description": "License status ({status, instance_id, api_key?})",
-                        "schema": {
-                            "$ref": "#/definitions/gin.H"
-                        }
-                    }
-                }
-            }
-        },
         "/message/delete": {
             "post": {
                 "description": "Delete a message for everyone",
@@ -2794,7 +2711,7 @@ const docTemplate = `{
         },
         "/polls/{pollMessageId}/results": {
             "get": {
-                "description": "Retorna todos os votos de uma enquete específica",
+                "description": "Returns all votes of a specific poll",
                 "consumes": [
                     "application/json"
                 ],
@@ -2808,7 +2725,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "string",
-                        "description": "ID da mensagem da enquete",
+                        "description": "Poll Message ID",
                         "name": "pollMessageId",
                         "in": "path",
                         "required": true
@@ -4965,7 +4882,7 @@ const docTemplate = `{
                 "buttonText": {
                     "description": "Label of the button that opens the list. Defaults to \"Ver Menu\" when empty.",
                     "type": "string",
-                    "example": "Abrir cardapio"
+                    "example": "Open menu"
                 },
                 "delay": {
                     "description": "Typing delay (milliseconds) applied before sending the message.",
@@ -4975,7 +4892,7 @@ const docTemplate = `{
                 "description": {
                     "description": "Body description text (required).",
                     "type": "string",
-                    "example": "Escolha o plano ideal para voce"
+                    "example": "Choose the ideal plan for you"
                 },
                 "footerText": {
                     "description": "Footer text (required).",
@@ -5020,7 +4937,7 @@ const docTemplate = `{
                 "title": {
                     "description": "Header title (required).",
                     "type": "string",
-                    "example": "Nossos planos"
+                    "example": "Our plans"
                 }
             }
         },

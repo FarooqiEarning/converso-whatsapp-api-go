@@ -503,7 +503,7 @@ func (s *sendHandler) SendContact(ctx *gin.Context) {
 // @Description
 // @Description WhatsApp client rendering quirks (NOT enforced by the server, but verified in the field):
 // @Description   - WhatsApp Web: only `reply`-only messages (up to 3) OR CTAs grouped together (`copy` + `url` + `call`) render correctly.
-// @Description   - Do NOT mix `reply` with CTA buttons (`copy`/`url`/`call`) — the message will not appear on WhatsApp Web.
+// @Description - Do NOT mix `reply` with CTA buttons (`copy`/`url`/`call`) — the message will not appear on WhatsApp Web.
 // @Description
 // @Description Required body fields: `number`, `title`, `description`, `footer`, `buttons`.
 // @Tags Send Message
@@ -640,7 +640,7 @@ func (s *sendHandler) SendList(ctx *gin.Context) {
 // @Description   - REPLY button: put the payload/callback ID in `id`.
 // @Description
 // @Description Per-card combination rules (NOT enforced by the server, but verified in the field):
-// @Description   - Same WhatsApp Web quirk as `/send/button`: avoid mixing REPLY with CTA buttons (URL/CALL/COPY) in the same card — mixed sets do not render on Web.
+// @Description - Same WhatsApp Web quirk as `/send/button`: avoid mixing REPLY with CTA buttons (URL/CALL/COPY) in the same card — mixed sets do not render on Web.
 // @Description   - Stick to either "only REPLY" or "only CTAs grouped together" per card.
 // @Description
 // @Description Required body fields: `number`, `cards` (at least one). Each card requires `header` + `body`.

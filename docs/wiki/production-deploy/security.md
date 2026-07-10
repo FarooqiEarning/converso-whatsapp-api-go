@@ -1,105 +1,101 @@
-# Segurança e Hardening
+# Security and Hardening
 
-Guia de práticas de segurança para ambientes de produção do Converso Whatsapp Api GO.
+Guide to security practices for Converso Whatsapp Api GO production environments.
 
-## Índice
+##Index
 
-- [Princípios de Segurança](#princípios-de-segurança)
-- [Autenticação e API Keys](#autenticação-e-api-keys)
-- [Gestão de Secrets](#gestão-de-secrets)
-- [Segurança de Rede](#segurança-de-rede)
-- [Hardening de Containers](#hardening-de-containers)
+- [Security Principles](#security-principles)
+- [Authentication and API Keys](#authentication-and-api-keys)
+- [Secrets Management](#secrets-management)
+- [Network Security](#network-security)
+- [Container Hardening](#hardening-de-containers)
 - [SSL/TLS](#ssltls)
-- [Segurança do Banco de Dados](#segurança-do-banco-de-dados)
-- [Backup Seguro](#backup-seguro)
-- [Proteção contra Ataques](#proteção-contra-ataques)
-- [Auditoria e Compliance](#auditoria-e-compliance)
-- [Resposta a Incidentes](#resposta-a-incidentes)
+- [Database Security](#database-security)
+- [Secure Backup](#secure-backup)
+- [Attack Protection](#attack-protection)
+- [Audit and Compliance](#audit-and-compliance)
+- [Incident Response](#incident-response)
 
 ---
 
-## Princípios de Segurança
+## Security Principles
 
 ### Defense in Depth
 
-Implementar múltiplas camadas de proteção:
-- Autenticação forte
-- Firewall e isolamento de rede
-- Criptografia em trânsito e repouso
-- Monitoramento e auditoria
-- Backup e disaster recovery
+Implement multiple layers of protection:
+- Strong authentication
+- Firewall and network isolation
+- Encryption in transit and at rest
+- Monitoring and auditing
+- Backup and disaster recovery
 
 ### Least Privilege
 
-Conceder apenas permissões mínimas necessárias:
-- Containers não executam como root
-- Credenciais com escopo limitado
-- Acesso à rede restrito
-- Segregação de ambientes
+Grant only minimum necessary permissions:
+- Containers do not run as root
+- Credentials with limited scope
+- Restricted network access
+- Segregation of environments
 
 ### Security by Default
 
-- Configurações seguras desde a instalação
-- HTTPS obrigatório em produção
-- Logs de auditoria habilitados
-- Credenciais fortes exigidas
+- Secure settings from installation
+- Mandatory HTTPS in production
+- Audit logs enabled
+- Strong credentials required
 
-### Requisitos por Ambiente
+### Requirements by Environment
 
-| Ambiente | Segurança Mínima |
+| Environment | Minimum Security |
 |----------|------------------|
-| **Desenvolvimento** | API Key forte, senhas não-padrão |
+| **Development** | Strong API Key, non-standard passwords |
 | **Staging** | + Firewall, backup, logs |
-| **Produção** | + HTTPS, monitoramento, auditoria, secrets management |
+| **Production** | + HTTPS, monitoring, auditing, secrets management |
 
 ---
 
-## Autenticação e API Keys
+## Authentication and API Keys
 
-### Geração de API Keys
+### API Key Generation
 
-Utilize chaves criptograficamente seguras:
-
+Use cryptographically secure keys:
 ```bash
-# UUID v4 (recomendado)
+# UUID v4 (recommended)
 uuidgen
 
-# 64 caracteres hexadecimais
+# 64 hexadecimal characters
 openssl rand -hex 32
 
 # URL-safe base64
 python3 -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
-
-**Exemplo de chave forte:**
+**Example of strong key:**
 ```
 df16caad-d0d2-41b2-bec5-75b90048a0db
 ```
+**Avoid:**
+- Standard or predictable values
+- Common passwords or sequences
+- Reuse of keys between environments
 
-**Evitar:**
-- Valores padrão ou previsíveis
-- Senhas comuns ou sequências
-- Reutilização de chaves entre ambientes
+### Key Rotation
 
-### Rotação de Chaves
+**Recommended policy:**
+- Periodic rotation (90 days)
+- Immediate rotation in case of compromise
+- Maintain transition period for customer updates
 
-**Política recomendada:**
-- Rotação periódica (90 dias)
-- Rotação imediata em caso de comprometimento
-- Manter período de transição para atualização de clientes
+**Rotation process:**
 
-**Processo de rotação:**
-
-1. Gerar nova chave
-2. Atualizar configuração do servidor
-3. Notificar clientes integradores
-4. Estabelecer deadline para migração
-5. Desabilitar chave antiga
+1. Generate new key
+2. Update server configuration
+3. Notify integrator customers
+4. Establish deadline for migration
+5. Disable old key
 
 ### Rate Limiting
 
-Implementar limitação de requisições por API Key via NGINX:
-
+Implement request limitation per API Key via NGINX:
 ```nginx
 http {
     map $http_apikey $limit_key {
@@ -118,15 +114,13 @@ http {
     }
 }
 ```
-
 ---
 
-## Gestão de Secrets
+## Secrets Management
 
 ### Docker Secrets (Swarm)
-
 ```bash
-# Criar secrets
+# Create secrets
 echo "senha_postgres" | docker secret create postgres_password -
 echo "$(uuidgen)" | docker secret create converso-whatsapp-api_api_key -
 
@@ -146,17 +140,15 @@ secrets:
   postgres_password:
     external: true
 ```
-
 ### Kubernetes Secrets
-
 ```bash
-# Criar secrets
+# Create secrets
 kubectl create secret generic converso-whatsapp-api-secrets \
   --from-literal=GLOBAL_API_KEY=$(uuidgen) \
   --from-literal=POSTGRES_PASSWORD=$(openssl rand -base64 32) \
   --namespace=converso-whatsapp-api-go
 
-# Habilitar encryption at rest
+# Enable encryption at rest
 # https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/
 ```
 
@@ -174,9 +166,7 @@ kubectl create secret generic converso-whatsapp-api-secrets \
               name: converso-whatsapp-api-secrets
               key: POSTGRES_PASSWORD
 ```
-
 ### HashiCorp Vault
-
 ```yaml
 # vault-agent-config.hcl
 vault {
@@ -197,18 +187,16 @@ template {
   destination = "/app/.env"
 }
 ```
-
 ---
 
-## Segurança de Rede
+## Network Security
 
 ### Firewall (iptables)
-
 ```bash
 #!/bin/bash
 # firewall-setup.sh
 
-# Políticas padrão
+# Default Policies
 iptables -P INPUT DROP
 iptables -P FORWARD DROP
 iptables -P OUTPUT ACCEPT
@@ -216,51 +204,47 @@ iptables -P OUTPUT ACCEPT
 # Loopback
 iptables -A INPUT -i lo -j ACCEPT
 
-# Conexões estabelecidas
+# Established connections
 iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 
-# SSH com rate limiting
+# SSH with rate limiting
 iptables -A INPUT -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --set
 iptables -A INPUT -p tcp --dport 22 -m conntrack --ctstate NEW -m recent --update --seconds 60 --hitcount 4 -j DROP
 iptables -A INPUT -p tcp --dport 22 -j ACCEPT
 
-# HTTP/HTTPS restrito à rede interna
+# HTTP/HTTPS restricted to internal network
 iptables -A INPUT -p tcp --dport 80 -s 10.0.1.0/24 -j ACCEPT
 iptables -A INPUT -p tcp --dport 443 -s 10.0.1.0/24 -j ACCEPT
 
 # Docker network
 iptables -A INPUT -s 172.16.0.0/12 -j ACCEPT
 
-# Drop inválidos
+# Invalid Drops
 iptables -A INPUT -m conntrack --ctstate INVALID -j DROP
 
-# Salvar regras
+# Save rules
 iptables-save > /etc/iptables/rules.v4
 ```
-
-### UFW (Alternativa Simplificada)
-
+### UFW (Simplified Alternative)
 ```bash
 sudo apt-get install ufw
 
-# Configurar padrões
+# Configure defaults
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
 
-# Permitir serviços
+# Allow services
 sudo ufw allow 22/tcp   # SSH
 sudo ufw allow 80/tcp   # HTTP
 sudo ufw allow 443/tcp  # HTTPS
 
-# Ativar
+# Activate
 sudo ufw enable
 
 # Status
 sudo ufw status
 ```
-
-### Isolamento de Redes Docker
-
+### Docker Network Isolation
 ```yaml
 networks:
   frontend:
@@ -284,13 +268,11 @@ services:
     networks:
       - backend  # Apenas rede interna
 ```
-
 ---
 
-## Hardening de Containers
+## Container Hardening
 
-### Não Executar como Root
-
+### Do not run as root
 ```dockerfile
 FROM alpine:3.19.1
 
@@ -304,9 +286,7 @@ USER converso-whatsapp-api
 
 ENTRYPOINT ["/app/server"]
 ```
-
 ### Filesystem Read-Only
-
 ```yaml
 services:
   converso-whatsapp-api-go:
@@ -317,9 +297,7 @@ services:
       - converso-whatsapp-api_data:/app/dbdata
       - converso-whatsapp-api_logs:/app/logs
 ```
-
 ### Security Options
-
 ```yaml
 services:
   converso-whatsapp-api-go:
@@ -332,9 +310,7 @@ services:
     cap_add:
       - NET_BIND_SERVICE  # Apenas se necessário
 ```
-
-### Limites de Recursos
-
+### Resource Limits
 ```yaml
 services:
   converso-whatsapp-api-go:
@@ -353,41 +329,35 @@ services:
         hard: 2048
       nproc: 64
 ```
-
-### Scan de Vulnerabilidades
-
+### Vulnerability Scan
 ```bash
 # Trivy
 trivy image evoapicloud/converso-whatsapp-api-go:latest
 
-# Apenas críticas
+# Reviews only
 trivy image --severity CRITICAL evoapicloud/converso-whatsapp-api-go:latest
 
-# Docker Scout
+# DockerScout
 docker scout cves evoapicloud/converso-whatsapp-api-go:latest
 ```
-
 ---
 
 ## SSL/TLS
 
-### Obtenção de Certificados (Let's Encrypt)
-
+### Obtaining Certificates (Let's Encrypt)
 ```bash
-# Instalar Certbot
+# Install Certbot
 sudo apt-get install certbot
 
-# Gerar certificado
+# Generate certificate
 sudo certbot certonly --standalone -d converso-whatsapp-api.seudominio.com
 
-# Certificados em:
+# Certificates in:
 # /etc/letsencrypt/live/converso-whatsapp-api.seudominio.com/
 ```
-
-### Configuração NGINX
-
+### NGINX Configuration
 ```nginx
-# Redirecionar HTTP → HTTPS
+# Redirect HTTP → HTTPS
 server {
     listen 80;
     server_name converso-whatsapp-api.seudominio.com;
@@ -399,11 +369,11 @@ server {
     listen 443 ssl http2;
     server_name converso-whatsapp-api.seudominio.com;
 
-    # Certificados
+    # Certificates
     ssl_certificate /etc/letsencrypt/live/converso-whatsapp-api.seudominio.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/converso-whatsapp-api.seudominio.com/privkey.pem;
 
-    # Protocolos e ciphers
+    # Protocols and ciphers
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384';
     ssl_prefer_server_ciphers off;
@@ -422,7 +392,7 @@ server {
     add_header X-XSS-Protection "1; mode=block" always;
     add_header Referrer-Policy "no-referrer-when-downgrade" always;
 
-    # Ocultar server tokens
+    # Hide server tokens
     server_tokens off;
 
     location / {
@@ -435,57 +405,51 @@ server {
     }
 }
 ```
-
-### Renovação Automática
-
+### Automatic Renewal
 ```bash
-# Testar renovação
+# Test renewal
 sudo certbot renew --dry-run
 
-# Agendar via cron
+# Schedule via cron
 sudo crontab -e
 
-# Adicionar (renovação diária às 3h)
+# Add (daily renewal at 3am)
 0 3 * * * certbot renew --quiet && systemctl reload nginx
 ```
-
 ---
 
-## Segurança do Banco de Dados
+## Database Security
 
 ### PostgreSQL Hardening
-
 ```ini
 # postgresql.conf
 
-# SSL obrigatório
+# Mandatory SSL
 ssl = on
 ssl_cert_file = '/etc/ssl/certs/server.crt'
 ssl_key_file = '/etc/ssl/private/server.key'
 
-# Auditoria
+# Audit
 log_connections = on
 log_disconnections = on
 log_duration = on
 log_statement = 'mod'  # INSERT, UPDATE, DELETE
 
-# Senha forte obrigatória
+# Strong password required
 password_encryption = scram-sha-256
 ```
 
 ```ini
 # pg_hba.conf
 
-# Apenas SSL
+# SSL only
 hostssl evogo_auth converso-whatsapp-api 10.0.0.0/8 scram-sha-256
 hostssl evogo_users converso-whatsapp-api 10.0.0.0/8 scram-sha-256
 
-# Rejeitar sem SSL
+# Reject without SSL
 hostnossl all all 0.0.0.0/0 reject
 ```
-
-### Backup Criptografado
-
+### Encrypted Backup
 ```bash
 #!/bin/bash
 # backup-encrypted.sh
@@ -493,27 +457,25 @@ hostnossl all all 0.0.0.0/0 reject
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 BACKUP_FILE="postgres_${TIMESTAMP}.sql.gz.gpg"
 
-# Dump e criptografar
+# Dump and encryption
 docker exec postgres pg_dumpall -U postgres | \
   gzip | \
   gpg --symmetric --cipher-algo AES256 --output "/backups/${BACKUP_FILE}"
 
-# Upload S3 com SSE
+# S3 Upload with SSE
 aws s3 cp "/backups/${BACKUP_FILE}" \
   "s3://bucket-backup/postgres/${BACKUP_FILE}" \
   --server-side-encryption AES256
 ```
-
 ---
 
-## Backup Seguro
+## Secure Backup
 
-### Estratégia 3-2-1
+### Strategy 3-2-1
 
-- 3 cópias dos dados
-- 2 mídias diferentes
-- 1 cópia offsite
-
+- 3 copies of data
+- 2 different media
+- 1 offsite copy
 ```bash
 #!/bin/bash
 # backup-secure.sh
@@ -535,24 +497,22 @@ docker run --rm \
   alpine tar czf - -C /data . | \
   gpg --encrypt --recipient $GPG_KEY --output "${BACKUP_DIR}/converso-whatsapp-api_data_${TIMESTAMP}.tar.gz.gpg"
 
-# Upload S3 com KMS
+# S3 Upload with KMS
 aws s3 cp "${BACKUP_DIR}/postgres_${TIMESTAMP}.sql.gz.gpg" \
   "${S3_BUCKET}/postgres/" \
   --server-side-encryption aws:kms \
   --ssekms-key-id alias/backup-key
 
-# Limpeza (30 dias)
+# Cleaning (30 days)
 find ${BACKUP_DIR} -name "*.gpg" -mtime +30 -delete
 ```
-
 ---
 
-## Proteção contra Ataques
+## Attack Protection
 
 ### DDoS Protection
 
 **NGINX Rate Limiting:**
-
 ```nginx
 http {
     limit_conn_zone $binary_remote_addr zone=conn_limit:10m;
@@ -568,15 +528,13 @@ http {
     }
 }
 ```
-
-**Cloudflare:** Habilitar proteção DDoS no painel.
+**Cloudflare:** Enable DDoS protection in the dashboard.
 
 ### SQL Injection
 
-Converso Whatsapp Api GO usa GORM (ORM) que previne SQL injection por padrão através de prepared statements.
+Converso WhatsApp API GO uses GORM (ORM) which prevents SQL injection by default through prepared statements.
 
 ### Brute-Force Protection (Fail2ban)
-
 ```bash
 sudo apt-get install fail2ban
 ```
@@ -597,15 +555,13 @@ bantime = 3600
 [Definition]
 failregex = limiting requests, excess:.* by zone.*client: <HOST>
 ```
-
 ---
 
-## Auditoria e Compliance
+## Audit and Compliance
 
 ### LGPD/GDPR
 
-**Direito ao esquecimento:**
-
+**Right to be forgotten:**
 ```sql
 CREATE PROCEDURE delete_user_data(user_phone VARCHAR)
 LANGUAGE plpgsql
@@ -622,16 +578,12 @@ BEGIN
 END;
 $$;
 ```
-
-**Retenção de dados:**
-
+**Data retention:**
 ```sql
 -- Deletar mensagens antigas (30 dias)
 DELETE FROM messages WHERE timestamp < NOW() - INTERVAL '30 days';
 ```
-
-### Logging de Auditoria
-
+### Audit Logging
 ```yaml
 services:
   converso-whatsapp-api-go:
@@ -642,85 +594,82 @@ services:
         max-file: "5"
         labels: "service,environment"
 ```
-
 ---
 
-## Resposta a Incidentes
+## Incident Response
 
-### Plano de Resposta
+### Response Plan
 
-**1. Detecção**
-- Alertas automatizados
-- Monitoramento de logs
-- Relatórios de usuários
+**1. Detection**
+- Automated alerts
+- Log monitoring
+- User reports
 
-**2. Contenção**
-- Isolar sistemas afetados
-- Revogar credenciais comprometidas
-- Bloquear IPs maliciosos
-- Capturar evidências
+**2. Containment**
+- Isolate affected systems
+- Revoke compromised credentials
+- Block malicious IPs
+- Capture evidence
 
-**3. Erradicação**
-- Aplicar patches
-- Atualizar imagens
-- Revisar logs de auditoria
-- Remover backdoors
+**3. Eradication**
+- Apply patches
+- Update images
+- Review audit logs
+- Remove backdoors
 
-**4. Recuperação**
-- Restaurar de backup
-- Validar integridade
-- Monitorar por 48h
+**4. Recovery**
+- Restore from backup
+- Validate integrity
+- Monitor for 48h
 
-**5. Pós-Incidente**
-- Documentar lições aprendidas
-- Atualizar runbooks
-- Treinar equipe
+**5. Post-Incident**
+- Document lessons learned
+- Update runbooks
+- Train team
 
 ### Forensics
-
 ```bash
-# Capturar estado do container
+# Capture container state
 docker commit container_suspeito forensics-image
 docker save forensics-image > forensics-image.tar
 
-# Coletar logs
+# Collect logs
 docker logs container_suspeito > logs_suspeito.txt
 
-# Inspecionar
+# inspection
 docker inspect container_suspeito > inspect_suspeito.json
 
-# Exportar filesystem
+# Export filesystem
 docker export container_suspeito > filesystem_suspeito.tar
 ```
+---
+
+## Security Checklist
+
+### Critical
+- [ ] Strong API Keys (UUID)
+- [ ] HTTPS enabled
+- [ ] Secrets in vault/secrets manager
+- [ ] Firewall configured
+- [ ] Automatic backups working
+
+### Important
+- [ ] Containers do not run as root
+- [ ] Docker network isolation
+- [ ] Defined resource limits
+- [ ] Active audit logs
+- [ ] Monitoring configured
+
+### Recommended
+- [ ] Regular vulnerability scanning
+- [ ] Incident response plan
+- [ ] Backup Restore Tests
+- [ ] Security documentation
+- [ ] Team training
 
 ---
 
-## Checklist de Segurança
-
-### Crítico
-- [ ] API Keys fortes (UUID)
-- [ ] HTTPS habilitado
-- [ ] Secrets em vault/secrets manager
-- [ ] Firewall configurado
-- [ ] Backups automáticos funcionando
-
-### Importante
-- [ ] Containers não executam como root
-- [ ] Isolamento de redes Docker
-- [ ] Limites de recursos definidos
-- [ ] Logs de auditoria ativos
-- [ ] Monitoramento configurado
-
-### Recomendado
-- [ ] Scan de vulnerabilidades regular
-- [ ] Plano de resposta a incidentes
-- [ ] Testes de restauração de backup
-- [ ] Documentação de segurança
-- [ ] Treinamento da equipe
-
----
-
-## Recursos Adicionais
+## Additional Resources
 
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [CIS Docker Benchmark](https://www.cisecurity.org/benchmark/docker)
@@ -729,4 +678,4 @@ docker export container_suspeito > filesystem_suspeito.tar
 
 ---
 
-**Documentação Converso Whatsapp Api GO v1.0**
+**Documentation Converso Whatsapp Api GO v1.0**

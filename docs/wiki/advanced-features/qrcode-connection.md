@@ -1,48 +1,47 @@
-# Conexão QR Code
+# QR Code Connection
 
-Como funciona o processo de autenticação via QR Code no Converso Whatsapp Api GO.
+How the authentication process via QR Code works in Converso Whatsapp Api GO.
 
-## 📋 Índice
+## 📋 Index
 
-- [Visão Geral](#visão-geral)
-- [Fluxo de Conexão](#fluxo-de-conexão)
-- [Geração do QR Code](#geração-do-qr-code)
-- [Leitura do QR Code](#leitura-do-qr-code)
-- [Pareamento por Código](#pareamento-por-código)
-- [Estados da Conexão](#estados-da-conexão)
-- [Reconexão Automática](#reconexão-automática)
+- [Overview](#overview)
+- [Connection Flow](#connection-flow)
+- [QR Code Generation](#qr-code-generation)
+- [QR Code Reading](#qr-code-reading)
+- [Pairing by Code](#pairing-by-code)
+- [Connection States](#connection-states)
+- [Automatic Reconnection](#automatic-reconnection)
 - [Troubleshooting](#troubleshooting)
-- [Boas Práticas](#boas-práticas)
+- [Good Practices](#good-practices)
 
 ---
 
-## Visão Geral
+## Overview
 
-O Converso Whatsapp Api GO utiliza o protocolo Multi-Device do WhatsApp para autenticar instâncias. O processo é baseado em QR Code, similar ao WhatsApp Web.
+Converso Whatsapp Api GO uses the WhatsApp Multi-Device protocol to authenticate instances. The process is based on QR Code, similar to WhatsApp Web.
 
-### Como Funciona
+### How It Works
 
-1. **Gerar QR Code**: O Converso Whatsapp Api GO cria um código único
-2. **Escanear**: Você escaneia o código com o WhatsApp no celular
-3. **Pareamento**: WhatsApp e Converso Whatsapp Api GO trocam chaves de criptografia
-4. **Sessão Ativa**: Conexão estabelecida e salva no banco de dados
+1. **Generate QR Code**: Converso Whatsapp Api GO creates a unique code
+2. **Scan**: You scan the code with WhatsApp on your cell phone
+3. **Pairing**: WhatsApp and Converso Whatsapp Api GO exchange encryption keys
+4. **Active Session**: Connection established and saved in the database
 
-### Por que QR Code?
+### Why QR Code?
 
-**Vantagens**:
-- ✅ Seguro: chaves criptográficas trocadas de forma protegida
-- ✅ Não requer senha ou número de telefone
-- ✅ Suporta múltiplos dispositivos conectados simultaneamente
-- ✅ Processo simples e rápido
+**Advantages**:
+- ✅ Secure: cryptographic keys exchanged securely
+- ✅ No password or phone number required
+- ✅ Supports multiple devices connected simultaneously
+- ✅ Simple and fast process
 
-**Importante**: O WhatsApp não oferece login com usuário e senha para APIs. A autenticação é exclusivamente via QR Code ou código de pareamento.
+**Important**: WhatsApp does not offer login with username and password for APIs. Authentication is exclusively via QR Code or pairing code.
 
 ---
 
-## Fluxo de Conexão
+## Connection Flow
 
-### Diagrama Completo
-
+### Complete Diagram
 ```
 ┌──────────────┐                                        ┌──────────────┐
 │ Converso Whatsapp Api GO │                                        │  WhatsApp    │
@@ -126,10 +125,9 @@ O Converso Whatsapp Api GO utiliza o protocolo Multi-Device do WhatsApp para aut
        │                    (bidirectional)                    │
        │                                                       │
 ```
+### Detailed Steps
 
-### Passos Detalhados
-
-#### 1. Conectar Instância
+#### 1. Connect Instance
 
 **API Call**:
 ```bash
@@ -138,46 +136,41 @@ POST /instance/connect
   "instanceName": "vendas"
 }
 ```
+**Actions**:
+- Checks if instance exists in the database
+- Start goroutine with whatsmeow client
+- Establishes WebSocket with WhatsApp servers
 
-**Ações**:
-- Verifica se instância existe no banco
-- Inicia goroutine com whatsmeow client
-- Estabelece WebSocket com servidores WhatsApp
+#### 2. QR Code Request
 
-#### 2. Solicitação de QR Code
+Converso Whatsapp Api GO asks WhatsApp for a unique QR code, which contains:
+- **Ref**: Unique reference that identifies this connection attempt
+- **Public Key**: Public key to initiate encrypted pairing
 
-O Converso Whatsapp Api GO solicita ao WhatsApp um código QR único, que contém:
-- **Ref**: Referência única que identifica esta tentativa de conexão
-- **Public Key**: Chave pública para iniciar o pareamento criptografado
+#### 3. QR Image Generation
 
-#### 3. Geração da Imagem QR
-
-**Formato do texto no QR Code**:
+**Text format in QR Code**:
 ```
 versão@ref,chave_pública,segredo,dados_adicionais
 ```
-
-**Exemplo**:
+**Example**:
 ```
 2@ABC123DEF456,GHI789JKL012MNO345,PQR678STU901VWX234,YZA567
 ```
+**Storage**:
+The QR Code is converted into a PNG image, encoded in base64 and saved in the database along with the original text.
 
-**Armazenamento**:
-O QR Code é convertido em uma imagem PNG, codificada em base64 e salva no banco de dados junto com o texto original.
+#### 4. QR Code Display
 
-#### 4. Exibição do QR Code
-
-**Via navegador**:
+**Via browser**:
 ```
 GET /instance/qr?instanceName=vendas
 ```
-
-**Resposta HTML**:
+**HTML response**:
 ```html
 <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUg..." />
 ```
-
-**Via API JSON**:
+**Via JSON API**:
 ```bash
 GET /instance/qr?instanceName=vendas
 ```
@@ -188,91 +181,86 @@ GET /instance/qr?instanceName=vendas
   "code": "2@ABC123,DEF456,GHI789,JKL012"
 }
 ```
+#### 5. User Scans
 
-#### 5. Usuário Escaneia
+**On smartphone**:
+1. Open WhatsApp
+2. Menu → Connected devices
+3. Connect a device
+4. Scan QR Code
 
-**No smartphone**:
-1. Abre WhatsApp
-2. Menu → Aparelhos conectados
-3. Conectar um aparelho
-4. Escaneia QR Code
+**WhatsApp sends**:
+- Device public keys
+- JID (WhatsApp ID) of the number
+- Device info (model, OS)
 
-**WhatsApp envia**:
-- Chaves públicas do device
-- JID (WhatsApp ID) do número
-- Device info (modelo, OS)
+#### 6. Pairing Complete
 
-#### 6. Pareamento Concluído
+After the user scans the QR Code:
 
-Após o usuário escanear o QR Code:
-
-1. **Converso Whatsapp Api GO recebe confirmação** do WhatsApp
-2. **Sessão é salva** no banco de dados com:
-   - Chaves de identidade
-   - Chaves pré-geradas
-   - JID (identificador do WhatsApp)
-   - Informações do dispositivo
-3. **Instância marcada como conectada**
-4. **Evento CONNECTED** é publicado
+1. **Converso Whatsapp Api GO receives confirmation** from WhatsApp
+2. **Session is saved** in the database with:
+   - Identity keys
+   - Pre-generated keys
+   - JID (WhatsApp identifier)
+   - Device information
+3. **Instance marked as connected**
+4. **CONNECTED Event** is published
 
 ---
 
-## Geração do QR Code
+##QR Code generation
 
-### Evento de QR Code
+### QR Code Event
 
-Quando um QR Code é gerado:
+When a QR Code is generated:
 
-1. **Texto do QR Code** é recebido do WhatsApp
-2. **Imagem PNG** é criada a partir do texto
-3. **Salvo no banco de dados** em formato base64
-4. **Evento QR_CODE** é publicado para webhooks/websockets configurados
+1. **QR Code Text** is received from WhatsApp
+2. **PNG Image** is created from the text
+3. **Saved in the database** in base64 format
+4. **QR_CODE Event** is published to configured webhooks/websockets
 
-### Formato do QR
+### QR Format
 
-**Estrutura**:
+**Structure**:
 ```
 version@ref,pub_key,secret,adv
 ```
+**Components**:
+- `version`: Protocol version (usually `2`)
+- `ref`: Unique reference (identifies this pairing attempt)
+- `pub_key`: Server public key
+- `secret`: Shared secret
+- `adv`: Advertising data (device info)
 
-**Componentes**:
-- `version`: Versão do protocolo (geralmente `2`)
-- `ref`: Referência única (identifica esta tentativa de pareamento)
-- `pub_key`: Chave pública do servidor
-- `secret`: Segredo compartilhado
-- `adv`: Dados de advertising (device info)
-
-**Exemplo real**:
+**Actual example**:
 ```
 2@12345abcdef,67890ghijk,lmnop12345,qrstu67890
 ```
+### Expiration
 
-### Expiração
+**Lifetime**: ~40 seconds
 
-**Tempo de vida**: ~40 segundos
+**After expiration**:
+- Whatsmeow issues new event QR
+- New QR Code is generated
+- Repeats until `max_attempts` (default: 5 attempts)
 
-**Após expiração**:
-- Whatsmeow emite novo evento QR
-- Novo QR Code é gerado
-- Repete até `max_attempts` (padrão: 5 tentativas)
-
-**Evento de timeout**:
+**Timeout event**:
 ```go
 case *events.QRTimeout:
     logger.Warn("QR Code expired, generating new one...")
 ```
-
 ---
 
-## Leitura do QR Code
+## QR Code reading
 
-### Endpoint HTTP
+### HTTP Endpoint
 
-**Obter QR Code via API**:
+**Get QR Code via API**:
 ```bash
 GET /instance/qr?instanceName=vendas
 ```
-
 **Response (JSON)**:
 ```json
 {
@@ -280,8 +268,7 @@ GET /instance/qr?instanceName=vendas
   "code": "2@12345abcdef,67890ghijk,lmnop12345,qrstu67890"
 }
 ```
-
-**Response (HTML)** - Se aceitar `text/html`:
+**Response (HTML)** - If you accept `text/html`:
 ```html
 <!DOCTYPE html>
 <html>
@@ -293,10 +280,9 @@ GET /instance/qr?instanceName=vendas
 </body>
 </html>
 ```
-
 ### Via WebSocket
 
-**Conectar**:
+**Connect**:
 ```javascript
 const ws = new WebSocket('ws://localhost:4000/ws?token=TOKEN&instanceId=vendas');
 
@@ -307,16 +293,15 @@ ws.onmessage = (event) => {
         const payload = JSON.parse(data.payload);
         const qrBase64 = payload.qrcode;
         
-        // Exibir QR Code
+        // Display QR Code
         document.getElementById('qr-img').src = 
             `data:image/png;base64,${qrBase64}`;
     }
 };
 ```
-
 ### Via Webhook
 
-**Configurar webhook**:
+**Configure webhook**:
 ```bash
 POST /instance/connect
 {
@@ -325,8 +310,7 @@ POST /instance/connect
   "subscribe": ["QRCODE"]
 }
 ```
-
-**Evento recebido**:
+**Event received**:
 ```json
 {
   "event": "QRCODE",
@@ -337,14 +321,13 @@ POST /instance/connect
   }
 }
 ```
-
 ---
 
-## Pareamento por Código
+## Pairing by Code
 
-### Alternativa ao QR Code
+### Alternative to QR Code
 
-Além de QR Code, é possível parear via **código de 8 dígitos**.
+In addition to QR Code, it is possible to pair via **8-digit code**.
 
 **Endpoint**:
 ```bash
@@ -354,41 +337,38 @@ POST /instance/pair
   "phone": "5511999999999"
 }
 ```
-
 **Response**:
 ```json
 {
   "pairingCode": "ABCD-1234"
 }
 ```
+### How to Use
 
-### Como Usar
+**On smartphone**:
+1. Open WhatsApp
+2. Menu → Connected devices
+3. Connect a device
+4. Link with device code
+5. Type `ABCD-1234`
 
-**No smartphone**:
-1. Abre WhatsApp
-2. Menu → Aparelhos conectados
-3. Conectar um aparelho
-4. Link com código de aparelho
-5. Digita `ABCD-1234`
+**Advantages**:
+- ✅ No need for camera/QR scanner
+- ✅ Easy to share remotely
 
-**Vantagens**:
-- ✅ Não precisa de camera/QR scanner
-- ✅ Mais fácil para compartilhar remotamente
+**Disadvantages**:
+- ❌ Requires manual input
+- ❌ Less visual than QR Code
 
-**Desvantagens**:
-- ❌ Requer digitação manual
-- ❌ Menos visual que QR Code
+### How It Works
 
-### Como Funciona
-
-O Converso Whatsapp Api GO gera um código de 8 dígitos único e o retorna na API. Esse código é válido por tempo limitado e pode ser usado uma única vez.
+Converso Whatsapp Api GO generates a unique 8-digit code and returns it in the API. This code is valid for a limited time and can be used once.
 
 ---
 
-## Estados da Conexão
+## Connection States
 
-### Máquina de Estados
-
+### State Machine
 ```
 ┌─────────────┐
 │ CREATED     │ Instância criada, nunca conectada
@@ -420,8 +400,7 @@ O Converso Whatsapp Api GO gera um código de 8 dígitos único e o retorna na A
 │ DISCONNECTED│
 └─────────────┘
 ```
-
-### Eventos Associados
+### Associated Events
 
 #### QRCODE
 ```json
@@ -433,7 +412,6 @@ O Converso Whatsapp Api GO gera um código de 8 dígitos único e o retorna na A
   }
 }
 ```
-
 #### QR_TIMEOUT
 ```json
 {
@@ -444,7 +422,6 @@ O Converso Whatsapp Api GO gera um código de 8 dígitos único e o retorna na A
   }
 }
 ```
-
 #### QR_SUCCESS
 ```json
 {
@@ -454,7 +431,6 @@ O Converso Whatsapp Api GO gera um código de 8 dígitos único e o retorna na A
   }
 }
 ```
-
 #### CONNECTED
 ```json
 {
@@ -466,91 +442,85 @@ O Converso Whatsapp Api GO gera um código de 8 dígitos único e o retorna na A
   }
 }
 ```
-
 ---
 
-## Reconexão Automática
+## Automatic Reconnection
 
-### Após Primeiro Pareamento
+### After First Pairing
 
-Depois do primeiro pareamento bem-sucedido via QR Code:
+After the first successful pairing via QR Code:
 
-1. **Sessão é salva** no banco de dados PostgreSQL
-2. **Próxima inicialização**: Sessão é carregada automaticamente
-3. **Conecta diretamente** sem necessidade de novo QR Code
+1. **Session is saved** in PostgreSQL database
+2. **Next Startup**: Session is loaded automatically
+3. **Connects directly** without the need for a new QR Code
 
-O Converso Whatsapp Api GO mantém várias tabelas para armazenar as informações de sessão e chaves criptográficas necessárias para reconexão.
+Converso Whatsapp Api GO maintains several tables to store session information and cryptographic keys required for reconnection.
 
-### Tentativas de Reconexão
+### Reconnection Attempts
 
-Se uma conexão cair, o Converso Whatsapp Api GO tenta reconectar automaticamente usando estratégia de intervalo crescente:
+If a connection drops, Converso Whatsapp Api GO tries to automatically reconnect using an increasing interval strategy:
 
-- Tentativa 1: 2 segundos
-- Tentativa 2: 4 segundos
-- Tentativa 3: 8 segundos
-- Tentativa 4: 16 segundos
-- Tentativa 5: 32 segundos
+- Attempt 1: 2 seconds
+- Attempt 2: 4 seconds
+- Attempt 3: 8 seconds
+- Attempt 4: 16 seconds
+- Attempt 5: 32 seconds
 
-### Quando é Necessário Novo QR Code
+### When a New QR Code is Needed
 
-Em alguns cenários, é necessário gerar um novo QR Code:
+In some scenarios, it is necessary to generate a new QR Code:
 
-- ❌ Após logout explícito via API
-- ❌ Dispositivo removido manualmente no app WhatsApp
-- ❌ Sessão expirada (mais de 14 dias offline)
-- ❌ Conta temporariamente ou permanentemente bloqueada
+- ❌ After explicit logout via API
+- ❌ Manually removed device in WhatsApp app
+- ❌ Session expired (more than 14 days offline)
+- ❌ Account temporarily or permanently blocked
 
 ---
 
 ## Troubleshooting
 
-### QR Code não aparece
+### QR Code does not appear
 
-**Diagnóstico**:
+**Diagnosis**:
 ```bash
 GET /instance/logs/:instanceId?level=ERROR
 ```
+**Common causes**:
+1. Client not connected to WebSocket
+2. Firewall blocking connection to WhatsApp servers
+3. Instance already connected (does not need QR)
 
-**Causas comuns**:
-1. Cliente não conectado ao WebSocket
-2. Firewall bloqueando conexão com WhatsApp servers
-3. Instância já conectada (não precisa de QR)
-
-**Solução**:
+**Solution**:
 ```bash
-# Forçar reconexão
+# Force reconnection
 POST /instance/reconnect
 {
   "instanceName": "vendas"
 }
 ```
+### QR Code expires very quickly
 
-### QR Code expira muito rápido
+**Cause**: Delay between generation and display.
 
-**Causa**: Delay entre geração e exibição.
-
-**Solução**: Use WebSocket para receber QR em tempo real.
-
+**Solution**: Use WebSocket to receive QR in real time.
 ```javascript
 const ws = new WebSocket('ws://localhost:4000/ws?token=TOKEN&instanceId=vendas');
 
 ws.onmessage = (event) => {
     const data = JSON.parse(event.data);
     if (data.queue === 'qrcode') {
-        // Exibir imediatamente
+        // Show immediately
         showQRCode(data.payload.qrcode);
     }
 };
 ```
+### Scanned QR but did not connect
 
-### Escaneou QR mas não conectou
-
-**Diagnóstico**:
+**Diagnosis**:
 ```bash
 GET /instance/status?instanceName=vendas
 ```
-
-**Resposta esperada após scan**:
+**Expected response after scan**:
 ```json
 {
   "connected": true,
@@ -558,36 +528,34 @@ GET /instance/status?instanceName=vendas
   "jid": "5511999999999@s.whatsapp.net"
 }
 ```
+**If it continues `connected: false`**:
+1. Check error logs
+2. Try logout and new QR
+3. Check if WhatsApp is updated
 
-**Se continuar `connected: false`**:
-1. Verificar logs de erro
-2. Tentar logout e novo QR
-3. Verificar se WhatsApp está atualizado
+### Error: "too many attempts"
 
-### Erro: "too many attempts"
+**Cause**: QR Code has expired 5 times.
 
-**Causa**: QR Code expirou 5 vezes.
-
-**Solução**:
+**Solution**:
 ```bash
-# Desconectar
+# Disconnect
 POST /instance/disconnect
 
-# Aguardar 30 segundos
+# Wait 30 seconds
 
-# Reconectar
+# Reconnect
 POST /instance/connect
 ```
-
 ---
 
-## Boas Práticas
+## Good Practices
 
-### 1. Exibir QR em Tempo Real
+### 1. Display QR in Real Time
 
-Use WebSocket em vez de polling:
+Use WebSocket instead of polling:
 
-**❌ Ruim** (polling):
+**❌ Bad** (polling):
 ```javascript
 setInterval(() => {
     fetch('/instance/qr?instanceName=vendas')
@@ -595,8 +563,7 @@ setInterval(() => {
         .then(data => showQR(data.qrcode));
 }, 5000);  // A cada 5 segundos
 ```
-
-**✅ Bom** (WebSocket):
+**✅ Good** (WebSocket):
 ```javascript
 const ws = new WebSocket('ws://localhost:4000/ws?token=TOKEN&instanceId=vendas');
 ws.onmessage = (event) => {
@@ -604,11 +571,9 @@ ws.onmessage = (event) => {
     if (data.queue === 'qrcode') showQR(data.payload.qrcode);
 };
 ```
+### 2. Visual Feedback
 
-### 2. Feedback Visual
-
-Mostre estado da conexão para o usuário:
-
+Show connection status to the user:
 ```javascript
 ws.onmessage = (event) => {
     const { queue } = JSON.parse(event.data);
@@ -626,11 +591,9 @@ ws.onmessage = (event) => {
     }
 };
 ```
+### 3. Inactivity Timeout
 
-### 3. Timeout de Inatividade
-
-Desconecte se QR não for escaneado em tempo razoável:
-
+Disconnect if QR is not scanned within a reasonable time:
 ```javascript
 let qrTimeout;
 
@@ -638,10 +601,10 @@ ws.onmessage = (event) => {
     const data = JSON.parse(event.data);
     
     if (data.queue === 'qrcode') {
-        // Cancela timeout anterior
+        // Cancels previous timeout
         clearTimeout(qrTimeout);
         
-        // Timeout de 2 minutos
+        // 2 minute timeout
         qrTimeout = setTimeout(() => {
             alert('QR Code expirou. Por favor, tente novamente.');
             ws.close();
@@ -653,27 +616,24 @@ ws.onmessage = (event) => {
     }
 };
 ```
-
-### 4. Validar Sessão Antes de Solicitar QR
-
+### 4. Validate Session Before Requesting QR
 ```bash
-# Verificar status primeiro
+# Check status first
 GET /instance/status?instanceName=vendas
 
-# Se já conectado, não precisa de QR
-# Se desconectado mas tem sessão, tentar reconnect
-# Só gerar QR se não tem sessão
+# If already connected, no QR code is needed
+# If disconnected but logged in, try to reconnect
+# Only generate QR if you don't have a session
 ```
+---
+
+## Next Steps
+
+- [Multi-Device](./multi-device.md) - Understand Multi-Device protocol
+- [WhatsApp Instances](../core-concepts/instances.md) - Complete lifecycle
+- [Events System](./events-system.md) - Receive connection events
+- [Instances API](../api-guides/api-instances.md) - All endpoints
 
 ---
 
-## Próximos Passos
-
-- [Multi-Dispositivo](./multi-device.md) - Entender protocolo Multi-Device
-- [Instâncias WhatsApp](../conceitos-core/instances.md) - Ciclo de vida completo
-- [Sistema de Eventos](./events-system.md) - Receber eventos de conexão
-- [API de Instâncias](../guias-api/api-instances.md) - Todos os endpoints
-
----
-
-**Documentação gerada para Converso Whatsapp Api GO v1.0**
+**Documentation generated for Converso Whatsapp Api GO v1.0**

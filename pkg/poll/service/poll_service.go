@@ -14,12 +14,12 @@ import (
 	"go.mau.fi/whatsmeow/types"
 )
 
-// PollService define a interface para gerenciamento de votos de enquetes
+// PollService defines the interface for managing poll votes
 type PollService interface {
-	// SavePollVote salva um voto de enquete no banco de dados
+	// SavePollVote saves a poll vote to the database
 	SavePollVote(ctx context.Context, vote *model.PollVote) error
 
-	// GetPollResults retorna os resultados de uma enquete
+	// GetPollResults returns the results of a poll
 	GetPollResults(ctx context.Context, pollMessageID string, instanceID string) (*model.PollResults, error)
 }
 
@@ -84,7 +84,7 @@ func (s *pollService) SavePollVote(ctx context.Context, vote *model.PollVote) er
 	// Secure log - does not expose sensitive data
 	s.loggerWrapper.GetLogger("poll-service").LogInfo("[POLL] Saving vote for poll %s from %s", vote.PollMessageID, vote.VoterJid)
 
-	// Extrair telefone do JID de forma segura
+	// Extract phone from JID securely
 	if vote.VoterPhone == "" && strings.Contains(vote.VoterJid, "@") {
 		phone := strings.Split(vote.VoterJid, "@")[0]
 		vote.VoterPhone = phone
@@ -95,7 +95,7 @@ func (s *pollService) SavePollVote(ctx context.Context, vote *model.PollVote) er
 		vote.ID = uuid.New().String()
 	}
 
-	// Query INSERT com ON CONFLICT para evitar duplicatas (SEGURO)
+	// Query INSERT with ON CONFLICT to avoid duplicates (SAFE)
 	query := `
 		INSERT INTO poll_votes (
 			id, company_id, instance_id, poll_message_id, poll_chat_jid,
@@ -137,7 +137,7 @@ func (s *pollService) SavePollVote(ctx context.Context, vote *model.PollVote) er
 	return nil
 }
 
-// GetPollResults retorna os resultados agregados de uma enquete
+// GetPollResults returns the aggregated results of a poll
 func (s *pollService) GetPollResults(ctx context.Context, pollMessageID string, instanceID string) (*model.PollResults, error) {
 	s.loggerWrapper.GetLogger("poll-service").LogInfo("[POLL] Fetching results for poll %s", pollMessageID)
 
@@ -184,7 +184,7 @@ func (s *pollService) GetPollResults(ctx context.Context, pollMessageID string, 
 			continue
 		}
 
-		// Converter array do PostgreSQL para []string
+		// Convert PostgreSQL array to []string
 		vote.SelectedOptions = postgresArrayToStringSlice(selectedOptionsStr)
 
 		// Count options
@@ -238,7 +238,7 @@ func (s *pollService) GetPollResults(ctx context.Context, pollMessageID string, 
 	return results, nil
 }
 
-// Helper para converter []string em formato PostgreSQL array
+// Helper to convert []string to PostgreSQL array format
 func stringArrayToPostgresArray(arr []string) string {
 	if len(arr) == 0 {
 		return "{}"
@@ -246,7 +246,7 @@ func stringArrayToPostgresArray(arr []string) string {
 	return fmt.Sprintf("{%s}", strings.Join(arr, ","))
 }
 
-// Helper para converter array PostgreSQL de volta para []string
+// Helper to convert PostgreSQL array back to []string
 func postgresArrayToStringSlice(s string) []string {
 	// Remove { e }
 	s = strings.TrimPrefix(s, "{")
@@ -271,10 +271,10 @@ func BuildPollVoteFromEvent(
 	// Extract selected options (SHA-256 hashes)
 	selectedOptions := make([]string, len(decryptedVote.SelectedOptions))
 	for i, option := range decryptedVote.SelectedOptions {
-		selectedOptions[i] = fmt.Sprintf("%x", option) // Converte bytes para hex
+		selectedOptions[i] = fmt.Sprintf("%x", option) // Convert bytes to hex
 	}
 
-	// Extrair telefone do votante
+	// Extract voter's phone number
 	// NOTE: JID swap has already been done before reaching here!
 	// If LID+WhatsApp existed, Sender IS ALREADY the real number (@s.whatsapp.net) and SenderAlt is the LID
 	voterPhone := voteInfo.Sender.User

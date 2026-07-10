@@ -286,7 +286,7 @@ func (g *groupService) SetGroupName(data *SetGroupNameStruct, instance *instance
 
 	err = client.SetGroupName(context.Background(), recipient, data.Name)
 	if err != nil {
-		// Log mais detalhado para erro 409
+		// More detailed log for 409 error
 		if strings.Contains(err.Error(), "409") || strings.Contains(err.Error(), "conflict") {
 			g.loggerWrapper.GetLogger(instance.Id).LogWarn("[%s] WhatsApp returned 409 conflict when setting name. This usually means: rate limit, duplicate content, or insufficient permissions", instance.Id)
 		}
@@ -316,7 +316,7 @@ func (g *groupService) SetGroupDescription(data *SetGroupDescriptionStruct, inst
 	// Empty strings for previousID and newID will be auto-filled by the library
 	err = client.SetGroupTopic(context.Background(), recipient, "", "", data.Description)
 	if err != nil {
-		// Log mais detalhado para erro 409
+		// More detailed log for 409 error
 		if strings.Contains(err.Error(), "409") || strings.Contains(err.Error(), "conflict") {
 			g.loggerWrapper.GetLogger(instance.Id).LogWarn("[%s] WhatsApp returned 409 conflict when setting description. This usually means: rate limit, duplicate content, or insufficient permissions", instance.Id)
 		}

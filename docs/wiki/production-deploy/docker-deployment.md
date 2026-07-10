@@ -1,30 +1,29 @@
-# Deploy com Docker
+# Deploy with Docker
 
-Guia de deploy do Converso Whatsapp Api GO usando Docker, Docker Compose, Swarm e Kubernetes.
+Converso Whatsapp Api GO deployment guide using Docker, Docker Compose, Swarm and Kubernetes.
 
-## Índice
+##Index
 
-- [Visão Geral](#visão-geral)
-- [Deploy com Docker Compose](#deploy-com-docker-compose)
-- [Deploy com Docker Swarm](#deploy-com-docker-swarm)
-- [Deploy com Kubernetes](#deploy-com-kubernetes)
-- [Otimização e Gestão](#otimização-e-gestão)
+- [Overview](#overview)
+- [Deploy with Docker Compose](#deploy-with-docker-compose)
+- [Deploy with Docker Swarm](#deploy-with-docker-swarm)
+- [Deploy with Kubernetes](#deploy-with-kubernetes)
+- [Optimization and Management](#optimization-and-management)
 - [Troubleshooting](#troubleshooting)
 
 ---
 
-## Visão Geral
+## Overview
 
-### Estratégias de Deploy
+### Deployment Strategies
 
-| Estratégia | Uso Recomendado | Complexidade | Escalabilidade |
+| Strategy | Recommended Use | Complexity | Scalability |
 |------------|-----------------|--------------|----------------|
-| **Docker Compose** | Desenvolvimento, testes, deploys pequenos | Baixa | Limitada (single-host) |
-| **Docker Swarm** | Produção pequena/média, HA | Média | Boa (multi-host) |
-| **Kubernetes** | Produção enterprise, orquestração avançada | Alta | Excelente |
+| **Docker Compose** | Development, testing, small deployments | Low | Limited (single-host) |
+| **Docker Swarm** | Small/medium production, HA | Average | Good (multi-host) |
+| **Kubernetes** | Enterprise production, advanced orchestration | High | Excellent |
 
-### Arquitetura de Componentes
-
+### Component Architecture
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                     ConversoWhatsappApi GO STACK                          │
@@ -44,25 +43,23 @@ Guia de deploy do Converso Whatsapp Api GO usando Docker, Docker Compose, Swarm 
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
-
-### Imagem Docker
+###DockerImage
 
 - **Registry**: `evoapicloud/converso-whatsapp-api-go`
 - **Tags**: `latest`, `v1.x.x`
 - **Base**: Alpine Linux 3.19.1
-- **Tamanho**: ~50MB (compactada)
-- **Arquiteturas**: amd64, arm64
+- **Size**: ~50MB (compressed)
+- **Architectures**: amd64, arm64
 
 ---
 
-## Deploy com Docker Compose
+## Deploy with Docker Compose
 
-### Setup Básico
+### Basic Setup
 
-Configuração mínima com Converso Whatsapp Api GO + PostgreSQL.
+Minimum configuration with Converso Whatsapp Api GO + PostgreSQL.
 
 #### docker-compose.yml
-
 ```yaml
 version: '3.8'
 
@@ -120,35 +117,29 @@ networks:
   converso-whatsapp-api_network:
     driver: bridge
 ```
-
 #### init-db.sql
-
 ```sql
 CREATE DATABASE evogo_auth;
 CREATE DATABASE evogo_users;
 SELECT 'Databases criados com sucesso!' as message;
 ```
-
 #### Deploy
-
 ```bash
-# Gerar API Key
+# Generate API Key
 uuidgen
 
-# Editar docker-compose.yml e inserir API Key
+# Edit docker-compose.yml and insert API Key
 
-# Iniciar
+# Start
 docker-compose up -d
 
-# Verificar
+# To check
 docker-compose logs -f converso-whatsapp-api-go
 curl http://localhost:4000/server/ok
 ```
+### Complete Setup
 
-### Setup Completo
-
-Incluindo RabbitMQ, MinIO e NATS.
-
+Including RabbitMQ, MinIO and NATS.
 ```yaml
 version: '3.8'
 
@@ -236,38 +227,35 @@ volumes:
   rabbitmq_data:
   minio_data:
 ```
-
-**Acessos:**
-- Converso Whatsapp Api GO: http://localhost:4000
+**Accesses:**
+- Converso WhatsApp API GO: http://localhost:4000
 - Swagger: http://localhost:4000/swagger/index.html
 - RabbitMQ: http://localhost:15672 (admin/admin)
 - MinIO: http://localhost:9001 (minioadmin/minioadmin)
 
-### Configurações Avançadas
+### Advanced Settings
 
-#### Arquivo .env
-
+#### .env file
 ```bash
 # .env
 ConversoWhatsappApi_VERSION=latest
 POSTGRES_VERSION=15-alpine
 
-# Portas
+# Ports
 ConversoWhatsappApi_PORT=4000
 POSTGRES_PORT=5432
 
-# Credenciais
+# Credentials
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=senha_forte
 RABBITMQ_USER=admin
 RABBITMQ_PASS=senha_forte
 
-# Converso Whatsapp Api GO
+# Converso WhatsApp API GO
 GLOBAL_API_KEY=df16caad-d0d2-41b2-bec5-75b90048a0db
 CLIENT_NAME=converso-whatsapp-api-prod
 ```
-
-Referência no compose:
+Reference in compose:
 ```yaml
 services:
   converso-whatsapp-api-go:
@@ -277,9 +265,7 @@ services:
     environment:
       GLOBAL_API_KEY: "${GLOBAL_API_KEY}"
 ```
-
 #### Health Checks
-
 ```yaml
 services:
   converso-whatsapp-api-go:
@@ -304,9 +290,7 @@ services:
       timeout: 10s
       retries: 3
 ```
-
 #### Resource Limits
-
 ```yaml
 services:
   converso-whatsapp-api-go:
@@ -329,37 +313,31 @@ services:
           cpus: '0.25'
           memory: 256M
 ```
-
 ---
 
-## Deploy com Docker Swarm
+## Deploy with Docker Swarm
 
-### Inicialização
-
+### Initialization
 ```bash
 # Manager node
 docker swarm init --advertise-addr 192.168.1.10
 
-# Worker nodes
+# worker nodes
 docker swarm join --token SWMTKN-1-xxxxx 192.168.1.10:2377
 
-# Verificar cluster
+# Check cluster
 docker node ls
 ```
-
-### Preparação
-
+### Preparation
 ```bash
 # Volumes
 docker volume create converso-whatsapp-api_go_data
 docker volume create converso-whatsapp-api_go_logs
 
-# Rede
+# network
 docker network create --driver overlay network_public
 ```
-
 ### docker-compose.swarm.yml
-
 ```yaml
 version: '3.8'
 
@@ -413,9 +391,7 @@ networks:
   network_public:
     external: true
 ```
-
-### Deploy e Gerenciamento
-
+### Deployment and Management
 ```bash
 # Deploy
 docker stack deploy -c docker-compose.swarm.yml converso-whatsapp-api
@@ -428,24 +404,22 @@ docker service ps converso-whatsapp-api_converso-whatsapp-api_go
 # Logs
 docker service logs converso-whatsapp-api_converso-whatsapp-api_go -f
 
-# Escalar
+# Climb
 docker service scale converso-whatsapp-api_converso-whatsapp-api_go=5
 
-# Atualizar (rolling update)
+# Update (rolling update)
 docker service update --image evoapicloud/converso-whatsapp-api-go:v1.2.0 converso-whatsapp-api_converso-whatsapp-api_go
 
-# Remover
+# Remove
 docker stack rm converso-whatsapp-api
 ```
-
 ---
 
-## Deploy com Kubernetes
+## Deploy with Kubernetes
 
-### Manifests Básicos
+### Basic Manifests
 
 #### Namespace
-
 ```yaml
 # namespace.yaml
 apiVersion: v1
@@ -453,9 +427,7 @@ kind: Namespace
 metadata:
     name: converso-whatsapp-api-go
 ```
-
 #### ConfigMap
-
 ```yaml
 # configmap.yaml
 apiVersion: v1
@@ -472,18 +444,14 @@ data:
   WEBHOOK_FILES: "true"
   DATABASE_SAVE_MESSAGES: "false"
 ```
-
 #### Secrets
-
 ```bash
 kubectl create secret generic converso-whatsapp-api-secrets \
   --from-literal=GLOBAL_API_KEY=$(uuidgen) \
   --from-literal=POSTGRES_PASSWORD=$(openssl rand -base64 32) \
   --namespace=converso-whatsapp-api-go
 ```
-
 #### Deployment
-
 ```yaml
 # deployment.yaml
 apiVersion: apps/v1
@@ -549,9 +517,7 @@ spec:
         persistentVolumeClaim:
           claimName: converso-whatsapp-api-logs-pvc
 ```
-
 #### Service
-
 ```yaml
 # service.yaml
 apiVersion: v1
@@ -567,9 +533,7 @@ spec:
   - port: 4000
     targetPort: 4000
 ```
-
-#### Ingress
-
+#### Ticket
 ```yaml
 # ingress.yaml
 apiVersion: networking.k8s.io/v1
@@ -597,9 +561,7 @@ spec:
             port:
               number: 4000
 ```
-
 #### HorizontalPodAutoscaler
-
 ```yaml
 # hpa.yaml
 apiVersion: autoscaling/v2
@@ -628,11 +590,9 @@ spec:
         type: Utilization
         averageUtilization: 80
 ```
-
 ### Deploy Kubernetes
-
 ```bash
-# Aplicar manifests
+# Apply manifests
 kubectl apply -f namespace.yaml
 kubectl apply -f configmap.yaml
 kubectl apply -f secrets.yaml
@@ -641,17 +601,17 @@ kubectl apply -f service.yaml
 kubectl apply -f ingress.yaml
 kubectl apply -f hpa.yaml
 
-# Verificar
+# To check
 kubectl get all -n converso-whatsapp-api-go
 kubectl get pods -n converso-whatsapp-api-go
 
 # Logs
 kubectl logs -f deployment/converso-whatsapp-api-go -n converso-whatsapp-api-go
 
-# Escalar
+# Climb
 kubectl scale deployment converso-whatsapp-api-go --replicas=5 -n converso-whatsapp-api-go
 
-# Atualizar
+# To update
 kubectl set image deployment/converso-whatsapp-api-go \
   converso-whatsapp-api-go=evoapicloud/converso-whatsapp-api-go:v1.2.0 \
   -n converso-whatsapp-api-go
@@ -659,15 +619,13 @@ kubectl set image deployment/converso-whatsapp-api-go \
 # Rollback
 kubectl rollout undo deployment/converso-whatsapp-api-go -n converso-whatsapp-api-go
 ```
-
 ---
 
-## Otimização e Gestão
+## Optimization and Management
 
-### Gestão de Volumes
+### Volume Management
 
 #### Backup
-
 ```bash
 # Backup volume
 docker run --rm \
@@ -675,15 +633,13 @@ docker run --rm \
   -v $(pwd):/backup \
   alpine tar czf /backup/backup-$(date +%Y%m%d).tar.gz -C /data .
 
-# Restaurar
+# Restore
 docker run --rm \
   -v converso-whatsapp-api_data:/data \
   -v $(pwd):/backup \
   alpine tar xzf /backup/backup-20250111.tar.gz -C /data
 ```
-
 ### Logging
-
 ```yaml
 services:
   converso-whatsapp-api-go:
@@ -693,91 +649,81 @@ logging:
     max-size: "10m"
     max-file: "3"
 ```
+### Good Practices
 
-### Boas Práticas
-
-**Segurança:**
-- Não executar containers como root
-- Usar secrets para credenciais
-- Habilitar HTTPS em produção
-- Configurar resource limits
-- Implementar health checks
+**Security:**
+- Do not run containers as root
+- Use secrets for credentials
+- Enable HTTPS in production
+- Configure resource limits
+- Implement health checks
 
 **Performance:**
-- Definir resource requests/limits
-- Usar health checks
-- Implementar HPA (Kubernetes)
-- Configurar connection pooling
+- Set resource requests/limits
+- Use health checks
+- Implement HPA (Kubernetes)
+- Configure connection pooling
 
-**Monitoramento:**
-- Coletar logs centralizados
-- Implementar métricas (Prometheus)
-- Configurar alertas
-- Dashboard de visualização (Grafana)
+**Monitoring:**
+- Collect centralized logs
+- Implement metrics (Prometheus)
+- Configure alerts
+- Visualization dashboard (Grafana)
 
 ---
 
 ## Troubleshooting
 
-### Container Reiniciando
-
+### Container Restarting
 ```bash
-# Ver logs
+# View logs
 docker-compose logs converso-whatsapp-api-go
 
-# Verificar variáveis obrigatórias
+# Check mandatory variables
 # - GLOBAL_API_KEY
 # - POSTGRES_*_DB
 ```
-
-### Conectividade PostgreSQL
-
+### PostgreSQL Connectivity
 ```bash
-# Testar conexão
+# Test connection
 docker-compose exec converso-whatsapp-api-go ping postgres
 
-# Verificar porta
+# Check port
 docker-compose exec converso-whatsapp-api-go nc -zv postgres 5432
 
-# Inspecionar rede
+# Inspect network
 docker network inspect converso-whatsapp-api_network
 ```
-
-### Sem Espaço em Disco
-
+### Out of Disk Space
 ```bash
-# Ver uso
+# See usage
 docker system df
 
-# Limpar
+# To clean
 docker container prune
 docker image prune
 docker volume prune  # CUIDADO: apaga volumes não utilizados
 docker system prune -a
 ```
-
 ### OOM (Out of Memory)
-
 ```bash
-# Ver eventos OOM
+# View OOM events
 docker events --filter 'event=oom'
 
-# Ver uso de memória
+# View memory usage
 docker stats converso-whatsapp-api-go
 
-# Aumentar limite
+# Increase limit
 deploy:
   resources:
     limits:
       memory: 4G
 ```
-
 ---
 
-## Comandos Úteis
+## Useful Commands
 
 ### Docker Compose
-
 ```bash
 docker-compose up -d          # Iniciar
 docker-compose ps             # Status
@@ -787,9 +733,7 @@ docker-compose restart        # Reiniciar
 docker-compose down           # Remover
 docker-compose pull           # Atualizar imagens
 ```
-
 ### Docker Swarm
-
 ```bash
 docker stack deploy -c file.yml name    # Deploy
 docker stack ls                          # Listar stacks
@@ -798,9 +742,7 @@ docker service logs name -f              # Logs
 docker service scale name=N              # Escalar
 docker stack rm name                     # Remover
 ```
-
 ### Kubernetes
-
 ```bash
 kubectl apply -f file.yaml              # Aplicar
 kubectl get all -n namespace            # Listar recursos
@@ -808,7 +750,6 @@ kubectl logs -f deployment/name         # Logs
 kubectl scale deployment name --replicas=N  # Escalar
 kubectl delete -f file.yaml             # Deletar
 ```
-
 ---
 
-**Documentação Converso Whatsapp Api GO v1.0**
+**Documentation Converso Whatsapp Api GO v1.0**

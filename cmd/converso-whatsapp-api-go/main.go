@@ -28,7 +28,6 @@ import (
 	community_handler "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/community/handler"
 	community_service "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/community/service"
 	config "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/config"
-	"github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/core"
 	producer_interfaces "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/events/interfaces"
 	nats_producer "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/events/nats"
 	rabbitmq_producer "github.com/FarooqiEarning/converso-whatsapp-api-go/pkg/events/rabbitmq"
@@ -82,7 +81,7 @@ func init() {
 	}
 }
 
-func setupRouter(db *gorm.DB, authDB *sql.DB, sqliteDB *sql.DB, config *config.Config, conn *amqp.Connection, exPath string, runtimeCtx *core.RuntimeContext) *gin.Engine {
+func setupRouter(db *gorm.DB, authDB *sql.DB, sqliteDB *sql.DB, config *config.Config, conn *amqp.Connection, exPath string) *gin.Engine {
 	killChannel := make(map[string](chan bool))
 	clientPointer := make(map[string]*whatsmeow.Client)
 
@@ -197,7 +196,7 @@ func setupRouter(db *gorm.DB, authDB *sql.DB, sqliteDB *sql.DB, config *config.C
 	labelService := label_service.NewLabelService(clientPointer, whatsmeowService, labelRepository, loggerWrapper)
 	newsletterService := newsletter_service.NewNewsletterService(clientPointer, whatsmeowService, loggerWrapper)
 
-	// NOVO: PollHandler usando PollService já inicializado no whatsmeowService (evita dupla inicialização)
+	// PollHandler uses PollService already initialized in whatsmeowService (avoids double initialization)
 	pollHandler := poll_handler.NewPollHandler(whatsmeowService.GetPollService(), loggerWrapper)
 
 	r := gin.Default()
@@ -216,10 +215,39 @@ func setupRouter(db *gorm.DB, authDB *sql.DB, sqliteDB *sql.DB, config *config.C
 		c.Next()
 	})
 
-	r.Use(core.GateMiddleware(runtimeCtx))
+	// ──────────────────────────────────────────────────────────────────
+	// Manager frontend compatibility shims — /license/*
+	//
+	// The bundled Manager UI calls these endpoints on startup to gate
+	// the login flow. Since the license system has been removed, we
+	// return static responses that tell the frontend the application is
+	// always "active" so it proceeds directly to normal API-key login.
+	// ──────────────────────────────────────────────────────────────────
+	lic := r.Group("/license")
+	{
+		// GET /license/status — frontend polls this first; "active" skips registration.
+		lic.GET("/status", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{"status": "active"})
+		})
 
-	// License routes (always accessible, even without license)
-	core.LicenseRoutes(r, runtimeCtx)
+		// GET /license/register — only reached when status isn't "active"; return
+		// an empty register_url so the frontend shows an error instead of redirecting.
+		lic.GET("/register", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{
+				"status":       "active",
+				"message":      "License not required",
+				"register_url": "",
+			})
+		})
+
+		// GET /license/activate — callback page after registration; always succeeds.
+		lic.GET("/activate", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{
+				"status":  "active",
+				"message": "License not required",
+			})
+		})
+	}
 
 	// Passkey ceremony routes — PUBLIC (called by the browser extension from the
 	// web.whatsapp.com origin, gated only by an opaque ephemeral token).
@@ -250,8 +278,8 @@ func setupRouter(db *gorm.DB, authDB *sql.DB, sqliteDB *sql.DB, config *config.C
 		instanceId := c.Query("instanceId")
 
 		if token != config.GlobalApiKey {
-			logger.LogError("Token inválido: %s", token)
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Token inválido"})
+			logger.LogError("Invalid token: %s", token)
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid token"})
 			return
 		}
 
@@ -308,21 +336,21 @@ func initPostgresAuthDB(config *config.Config) (*sql.DB, error) {
 
 	db, err := sql.Open("postgres", config.PostgresAuthDB)
 	if err != nil {
-		return nil, fmt.Errorf("erro ao conectar ao banco AUTH PostgreSQL: %v", err)
+		return nil, fmt.Errorf("error connecting to AUTH PostgreSQL: %v", err)
 	}
 
-	// Configurar pool de conexões para evitar conexões ociosas não fechadas
-	db.SetMaxOpenConns(25)                 // Máximo de 25 conexões abertas simultaneamente
-	db.SetMaxIdleConns(5)                  // Máximo de 5 conexões ociosas no pool
-	db.SetConnMaxLifetime(5 * time.Minute) // Reconectar após 5 minutos para evitar timeouts
-	db.SetConnMaxIdleTime(1 * time.Minute) // Fechar conexões ociosas após 1 minuto
+	// Configure connection pooling to avoid unclosed idle connections
+	db.SetMaxOpenConns(25)                 // Maximum 25 connections open simultaneously
+	db.SetMaxIdleConns(5)                  // Maximum 5 idle connections in the pool
+	db.SetConnMaxLifetime(5 * time.Minute) // Reconnect after 5 minutes to avoid timeouts
+	db.SetConnMaxIdleTime(1 * time.Minute) // Close idle connections after 1 minute
 
 	err = db.Ping()
 	if err != nil {
-		return nil, fmt.Errorf("erro ao pingar banco AUTH PostgreSQL: %v", err)
+		return nil, fmt.Errorf("error pinging AUTH PostgreSQL: %v", err)
 	}
 
-	logger.LogInfo("Conectado ao banco AUTH PostgreSQL com pool configurado")
+	logger.LogInfo("Connected to AUTH PostgreSQL with pool configured")
 	return db, nil
 }
 
@@ -342,14 +370,12 @@ func main() {
 
 	logger.LogInfo("Starting Converso Whatsapp Api GO version %s", version)
 
-	startTime := time.Now()
-
 	db, err := cfg.CreateUsersDB()
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	// Inicializar PostgreSQL AUTH
+	// Initialize PostgreSQL AUTH
 	authDB, err := initPostgresAuthDB(cfg)
 	if err != nil {
 		log.Fatal(err)
@@ -358,7 +384,7 @@ func main() {
 		defer authDB.Close()
 	}
 
-	// Manter inicialização do SQLite
+	// Maintain SQLite initialization
 	sqliteDB, exPath, err := initAuthDB(cfg)
 	if err != nil {
 		log.Fatal(err)
@@ -368,14 +394,6 @@ func main() {
 	}
 
 	migrate(db)
-
-	// Initialize core DB + license runtime
-	core.SetDB(db)
-	if err := core.MigrateDB(); err != nil {
-		log.Fatal("Failed to migrate runtime_configs: ", err)
-	}
-	tier := "converso-whatsapp-api-go"
-	runtimeCtx := core.InitializeRuntime(tier, version, cfg.GlobalApiKey)
 
 	var conn *amqp.Connection
 
@@ -405,13 +423,7 @@ func main() {
 		logger.LogInfo("RabbitMQ URL not configured, skipping RabbitMQ connection")
 	}
 
-	r := setupRouter(db, authDB, sqliteDB, cfg, conn, exPath, runtimeCtx)
-
-	// Graceful shutdown with heartbeat
-	heartbeatCtx, heartbeatCancel := context.WithCancel(context.Background())
-	defer heartbeatCancel()
-
-	core.StartHeartbeat(heartbeatCtx, runtimeCtx, startTime)
+	r := setupRouter(db, authDB, sqliteDB, cfg, conn, exPath)
 
 	srv := &http.Server{
 		Addr:    ":" + os.Getenv("SERVER_PORT"),
@@ -422,7 +434,7 @@ func main() {
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 
 	go func() {
-		logger.LogInfo("Iniciando servidor na porta %s", os.Getenv("SERVER_PORT"))
+		logger.LogInfo("Starting server on port %s", os.Getenv("SERVER_PORT"))
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("server error: %v", err)
 		}
@@ -430,11 +442,6 @@ func main() {
 
 	<-quit
 	logger.LogInfo("[SHUTDOWN] Signal received, shutting down...")
-
-	// Stop heartbeat loop
-	heartbeatCancel()
-
-	core.Shutdown(runtimeCtx)
 
 	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer shutdownCancel()

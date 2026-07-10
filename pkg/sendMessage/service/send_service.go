@@ -260,11 +260,11 @@ type ListStruct struct {
 	// Destination phone number.
 	Number string `json:"number" example:"5582988898565"`
 	// Header title (required).
-	Title string `json:"title" example:"Nossos planos"`
+	Title string `json:"title" example:"Our plans"`
 	// Body description text (required).
-	Description string `json:"description" example:"Escolha o plano ideal para voce"`
+	Description string `json:"description" example:"Choose the ideal plan for you"`
 	// Label of the button that opens the list. Defaults to "Ver Menu" when empty.
-	ButtonText string `json:"buttonText" example:"Abrir cardapio"`
+	ButtonText string `json:"buttonText" example:"Open menu"`
 	// Footer text (required).
 	FooterText string `json:"footerText" example:"Converso Whatsapp Api GO"`
 	// Sections with rows. At least one section with one row is required.
@@ -2756,7 +2756,7 @@ func (s *sendService) SendMessage(instance *instance_model.Instance, msg *waE2E.
 
 	s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Sending message to %s with ID %s", instance.Id, recipient.String(), message)
 
-	// Preparar extra parameters para o envio
+	// Prepare extra parameters for shipping
 	sendExtra := whatsmeow.SendRequestExtra{ID: message}
 
 	// For newsletters/channels, add MediaHandle if media is present
@@ -2804,11 +2804,11 @@ func (s *sendService) SendMessage(instance *instance_model.Instance, msg *waE2E.
 	postMap := make(map[string]interface{})
 	postMap["event"] = "SendMessage"
 
-	// Convertendo o MessageSendStruct para map antes de atribuir
+	// Converting MessageSendStruct to map before assigning
 	messageData := make(map[string]interface{})
 	messageData["Info"] = messageSent.Info
 
-	// Convertendo a mensagem para map usando json marshal/unmarshal
+	// Converting the message to map using json marshal/unmarshal
 	msgBytes, err := json.Marshal(messageSent.Message)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal message: %v", err)
